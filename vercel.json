@@ -1,0 +1,14 @@
+{
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ]},
+    { "source": "/(icon-.*|og-image).png", "headers": [
+      { "key": "Cache-Control", "value": "public, max-age=604800, immutable" }
+    ]},
+    { "source": "/(app1|app2|app3).js", "headers": [
+      { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+    ]}
+  ]
+}

@@ -1,0 +1,14 @@
+.env
+.env.*
+*.keystore
+*.jks
+*.idsig
+node_modules/
+.vercel/
+*.apk
+*.aab
+app/tools/
+app/build-native/classes/
+app/build-native/gen/
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*

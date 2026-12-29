@@ -1,0 +1,12 @@
+{
+  "appId": "app.syllabixai.study",
+  "appName": "SYLLABIXAI",
+  "webDir": "www",
+  "server": {
+    "url": "https://syllabixai.vercel.app/",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#790B13"
+  }
+}
