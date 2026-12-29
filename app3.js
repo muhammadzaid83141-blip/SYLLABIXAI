@@ -99,19 +99,54 @@ function clearSyllbot(){
 
 /* ---------- PWA install ---------- */
 let deferredInstall=null;
+const INSTALL_DISMISS_KEY='syllabixai-install-dismissed';
+function installDismissed(){
+  try{return localStorage.getItem(INSTALL_DISMISS_KEY)==='1'}catch(e){return false}
+}
+function appIsInstalled(){
+  return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+}
+function showInstallBtn(){
+  if(installDismissed()||appIsInstalled())return;
+  const b=$('installWrap');if(b)b.classList.add('on');
+}
+function hideInstallBtn(){
+  const b=$('installWrap');if(b)b.classList.remove('on');
+}
+function dismissInstall(ev){
+  if(ev){ev.preventDefault();ev.stopPropagation()}
+  try{localStorage.setItem(INSTALL_DISMISS_KEY,'1')}catch(e){}
+  hideInstallBtn();
+}
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();deferredInstall=e;
-  const b=$('installBtn');if(b)b.classList.add('on');
+  showInstallBtn();
 });
 window.addEventListener('appinstalled',()=>{
-  deferredInstall=null;const b=$('installBtn');if(b)b.classList.remove('on');
+  deferredInstall=null;
+  try{localStorage.setItem(INSTALL_DISMISS_KEY,'1')}catch(e){}
+  hideInstallBtn();
   toast('SYLLABIXAI app installed.');
+});
+/* Never cover form controls while the student is typing */
+document.addEventListener('focusin',e=>{
+  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))document.body.classList.add('kb-open');
+});
+document.addEventListener('focusout',e=>{
+  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){
+    setTimeout(()=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))document.body.classList.remove('kb-open')},120);
+  }
 });
 async function installApp(){
   if(deferredInstall){
     deferredInstall.prompt();
-    try{await deferredInstall.userChoice}catch(e){}
-    deferredInstall=null;const b=$('installBtn');if(b)b.classList.remove('on');
+    let outcome='';
+    try{outcome=(await deferredInstall.userChoice).outcome}catch(e){}
+    deferredInstall=null;
+    if(outcome==='accepted'||outcome==='dismissed'){
+      try{localStorage.setItem(INSTALL_DISMISS_KEY,'1')}catch(e){}
+    }
+    hideInstallBtn();
     return;
   }
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);

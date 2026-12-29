@@ -210,12 +210,41 @@ const voiceBtn=id=> (window.SpeechRecognition||window.webkitSpeechRecognition)
 
 /* ---------- Nav / routing ---------- */
 const TABS=[['home','Home'],['dash','Dashboard'],['syllbot','SYLLBOT'],['papers','Papers'],['pyq','PYQ'],['notes','Notes'],['mock','Mock'],['kit','Study Kit'],['plan','Plan'],['doubt','Doubt'],['drill','DRILL'],['profile','Profile'],['premium','Premium'],['admin','Admin'],['legal','Legal']];
+const MOBILE_TABS=[['home','Home'],['dash','Dash'],['syllbot','SYLLBOT'],['papers','Papers']];
+const MORE_TABS=['pyq','notes','mock','kit','plan','doubt','drill','profile','premium','admin','legal'];
+function navIcon(id){
+  const p={
+    home:'<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/>',
+    dash:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    syllbot:'<path d="M12 3v3"/><circle cx="12" cy="3" r="1.4"/><rect x="4.5" y="7" width="15" height="12" rx="4"/><circle cx="9.2" cy="12.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.8" cy="12.4" r="1.15" fill="currentColor" stroke="none"/><path d="M9 16.2c.9.8 1.9 1.2 3 1.2s2.1-.4 3-1.2"/>',
+    papers:'<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/>',
+    more:'<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>'
+  }[id]||'';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+}
 function renderNav(){
-  $('nav').innerHTML=TABS.map(([id,t])=>'<button class="'+(TAB===id?'on':'')+'" onclick="show(\''+id+'\')">'+t+'</button>').join('');
+  const desktop='<div class="nav-desktop">'+TABS.map(([id,t])=>'<button class="'+(TAB===id?'on':'')+'" onclick="show(\''+id+'\')">'+t+'</button>').join('')+'</div>';
+  const mobile='<div class="nav-mobile">'+MOBILE_TABS.map(([id,t])=>'<button class="'+(TAB===id?'on':'')+'" aria-label="'+t+'" onclick="show(\''+id+'\')">'+navIcon(id)+'<span>'+t+'</span></button>').join('')
+    +'<button id="moreTabBtn" class="'+(MORE_TABS.includes(TAB)?'on':'')+'" aria-label="More sections" aria-haspopup="dialog" onclick="toggleMore()">'+navIcon('more')+'<span>More</span></button></div>';
+  $('nav').innerHTML=desktop+mobile;
+  document.querySelectorAll('#moreSheet .more-item').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
   const p=profile();
   $('who').textContent=USER?('Hi, '+(p.name||USER.email)):'Login to start';
 }
+function toggleMore(){
+  const sh=$('moreSheet'),bd=$('moreBackdrop');if(!sh)return;
+  const open=!sh.classList.contains('on');
+  sh.classList.toggle('on',open);bd&&bd.classList.toggle('on',open);
+  sh.setAttribute('aria-hidden',open?'false':'true');
+}
+function closeMore(){
+  const sh=$('moreSheet'),bd=$('moreBackdrop');
+  if(sh){sh.classList.remove('on');sh.setAttribute('aria-hidden','true')}
+  if(bd)bd.classList.remove('on');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
 function show(id,arg){
+  closeMore();
   TAB=id;if(id==='legal'&&arg)LEGAL=arg;
   if(id!=='drill'&&document.body.classList.contains('drill'))exitDrill(true);
   renderNav();
@@ -307,8 +336,8 @@ function vHome(el){
   '<div class="hero geo-hero"><div class="geo-row" aria-hidden="true"><span class="geo-arrow"></span><span class="geo-circle orange"></span><span class="geo-dot blue"></span><span class="geo-x">×</span><span class="geo-dot green"></span></div>'
   +'<h1>one syllabus.<br>one plan.<br><span class="hero-under">no panic.</span></h1>'
   +'<div class="geo-row" aria-hidden="true"><span class="geo-semi purple"></span><span class="geo-semi green flip"></span><span class="geo-pill"></span><span class="geo-tri orange"></span><span class="geo-tri blue flip"></span></div>'
-  +'<p>Class 10 &amp; 12 (any board), JEE, NEET, KCET and VTU engineering. Only your syllabus — SYLLBOT chatbot, papers with detailed answers, PYQ analysis, notes AI, real mock interface, study kit, planner and ULTRA DRILL MODE.</p>'
-  +'<div style="margin-top:20px"><button class="btn magnetic syllbot-hero" onclick="show(\'syllbot\')">'+syllbotIcon(26)+'<span>Ask SYLLBOT</span><small>Chatbot — answers from your notes + outside notes</small></button></div>'
+  +'<p class="hero-lead">Class 10 &amp; 12 (any board), JEE, NEET, KCET and VTU engineering. Only your syllabus — SYLLBOT chatbot, papers with detailed answers, PYQ analysis, notes AI, real mock interface, study kit, planner and ULTRA DRILL MODE.</p>'
+  +'<div class="hero-cta"><button class="btn magnetic syllbot-hero" onclick="show(\'syllbot\')">'+syllbotIcon(26)+'<span class="syllbot-txt"><span>Ask SYLLBOT</span><small>Chatbot — answers from your notes + outside notes</small></span></button></div>'
   +'<div class="chips"><span class="chip">Class 10/12</span><span class="chip">JEE</span><span class="chip">NEET</span><span class="chip">KCET</span><span class="chip">VTU</span><span class="chip solid">ULTRA DRILL</span></div></div>'
   +'<div class="grid"><div class="card"><h3>'+(USER?'Your onboarding':'Login / Register + onboarding')+'</h3>'
   +(USER?'<p class="mut">Logged in as <b>'+esc(USER.email)+'</b>. Update anything below and save — your syllabus updates everywhere.</p>'
@@ -499,7 +528,7 @@ function vDash(el){
   el.innerHTML='<div class="dash-hero"><div><p class="dash-hi">Hi'+(p.name?', '+esc(p.name):'')+' — ready to study?</p>'
   +'<h2 style="color:var(--c);margin:2px 0 6px">'+esc(p.track||'Your syllabus')+(p.branch?' • '+esc(p.branch):'')+(p.semester?' • Sem '+esc(p.semester):'')+(p.cycle?' • '+esc(p.cycle)+' cycle':'')+'</h2>'
   +'<p class="dash-sub">'+(days===null?'Set your exam date to start the countdown.':days>0?('<b>'+days+' days</b> to your exam — small daily wins.'):days===0?'Exam is <b>today</b>. You have got this.':'Exam done — set the next target.')+' Streak: <b>'+sk.streak+' day'+(sk.streak===1?'':'s')+'</b></p>'
-  +'<button class="btn magnetic syllbot-hero" style="margin-top:12px" onclick="show(\'syllbot\')">'+syllbotIcon(28)+'<span>Ask SYLLBOT</span><small>Notes + outside-notes answers, quiz, formulas</small></button>'
+  +'<button class="btn magnetic syllbot-hero" style="margin-top:16px" onclick="show(\'syllbot\')">'+syllbotIcon(28)+'<span class="syllbot-txt"><span>Ask SYLLBOT</span><small>Notes + outside-notes answers, quiz, formulas</small></span></button>'
   +'<div class="geo-row small" aria-hidden="true"><span class="geo-dot orange"></span><span class="geo-x cream">×</span><span class="geo-dot green"></span><span class="geo-tri blue"></span></div></div>'
   +'<div class="ring-wrap" title="Today plan progress"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="34" fill="none" stroke="rgba(255,240,220,.3)" stroke-width="10"/>'
   +'<circle cx="46" cy="46" r="34" fill="none" stroke="#FFF0DC" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+(ringC*(1-planPct/100))+'" transform="rotate(-90 46 46)"/></svg>'
