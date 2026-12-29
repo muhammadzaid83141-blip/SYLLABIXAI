@@ -32,7 +32,6 @@ function launchChecklist() {
     { item: 'SESSION_SECRET set in Vercel env', done: !!process.env.SESSION_SECRET },
     { item: 'Google sign-in (GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET)', done: hasGoogle(), note: hasGoogle() ? 'configured' : 'pending-keys' },
     { item: 'Email OTP (RESEND_API_KEY + OTP_FROM_EMAIL)', done: hasOTP(), note: hasOTP() ? 'configured' : 'pending-keys' },
-    { item: 'Payment gateway keys', done: false, note: 'pending' },
     { item: 'Custom domain', done: false, note: 'optional, free Vercel subdomain in use' },
   ];
 }
@@ -85,10 +84,13 @@ async function upsertVerifiedUser(email, { provider, sub, name, picture, profile
     if (picture && !u.profile.photo) u.profile.photo = picture;
   }
   u.auth[provider] = { sub: sub || email, linkedAt: (u.auth[provider] || {}).linkedAt || Date.now(), lastLoginAt: Date.now() };
-  await saveUser(u);
-  if (u.profile && Object.keys(u.profile).length) await saveProfileBlob(email, u.profile);
-  await saveRefIndex(u.refCode, email);
-  if (isNew) await creditReferral(ref, u);
+  // Parallel writes: sequential Blob puts were a big chunk of login delay.
+  await Promise.all([
+    saveUser(u),
+    (u.profile && Object.keys(u.profile).length) ? saveProfileBlob(email, u.profile) : Promise.resolve(),
+    isNew ? saveRefIndex(u.refCode, email) : Promise.resolve(),
+    isNew ? creditReferral(ref, u) : Promise.resolve(),
+  ]);
   return { user: u, isNew };
 }
 function redirect(res, url, cookies) {
@@ -227,18 +229,25 @@ export default async function handler(req, res) {
           referrals: 0, refCode: refCodeFor(email),
         });
         u.auth = { password: { linkedAt: Date.now() } };
-        await saveUser(u);
-        if (u.profile && Object.keys(u.profile).length) await saveProfileBlob(email, u.profile);
-        await saveRefIndex(u.refCode, email);
-        await creditReferral(b.ref, u);
+        await Promise.all([
+          saveUser(u),
+          (u.profile && Object.keys(u.profile).length) ? saveProfileBlob(email, u.profile) : Promise.resolve(),
+          saveRefIndex(u.refCode, email),
+          creditReferral(b.ref, u),
+        ]);
       } else {
         if (!u) return json(res, 404, { error: 'No account for this email. Register first.' });
         if (!u.pw) return json(res, 401, { error: 'This account uses Google / email OTP login. Use that button above.' });
         if (!checkPw(pw, u.pw)) return json(res, 401, { error: 'Wrong password.' });
         const before = JSON.stringify(Object.keys(u).sort());
+        const hadRef = !!u.refCode;
         ensureDefaults(u);
-        if (JSON.stringify(Object.keys(u).sort()) !== before) await saveUser(u);
-        await saveRefIndex(u.refCode, email);
+        // Login is read-only unless defaults changed — the old code did a
+        // Blob write (saveRefIndex) on EVERY login, adding ~1s+.
+        const writes = [];
+        if (JSON.stringify(Object.keys(u).sort()) !== before) writes.push(saveUser(u));
+        if (!hadRef) writes.push(saveRefIndex(u.refCode, email));
+        if (writes.length) await Promise.all(writes);
       }
       res.setHeader('Set-Cookie', cookie(signSession(email)));
       return json(res, 200, { user: publicUser(u) });
@@ -274,8 +283,7 @@ export default async function handler(req, res) {
     if (action === 'save-profile') {
       const incoming = (b.profile && typeof b.profile === 'object' && !Array.isArray(b.profile)) ? b.profile : {};
       u.profile = { ...(u.profile || {}), ...incoming };
-      await saveProfileBlob(email, u.profile);
-      await saveUser(u);
+      await Promise.all([saveProfileBlob(email, u.profile), saveUser(u)]);
       return json(res, 200, { user: publicUser(u) });
     }
 

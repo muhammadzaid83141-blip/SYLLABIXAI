@@ -106,12 +106,38 @@ const state=()=> (USER&&USER.state)||{};
 const ctx=()=>{const p=profile();return [p.track,p.board,p.stream,p.branch?('Branch '+p.branch):'',p.semester?('Semester '+p.semester):'',p.cycle?(p.cycle+' cycle'):'',p.exam?('Exam '+p.exam):'',(p.weak&&p.weak.length)?('Weak: '+p.weak.join(', ')):''].filter(Boolean).join(', ')};
 
 /* ---------- API ---------- */
+const USER_CACHE_KEY='syllabixai-user-snapshot';
+function cacheUserSnapshot(){
+  try{
+    if(!USER){localStorage.removeItem(USER_CACHE_KEY);return}
+    const {email,profile,state,refCode,referrals,authMethods}=USER;
+    localStorage.setItem(USER_CACHE_KEY,JSON.stringify({email,profile,state,refCode,referrals,authMethods,notes:[],files:[],mocks:[],papers:[],cards:[],syllbot:[]}));
+  }catch(e){}
+}
+function cachedUserSnapshot(){
+  try{const u=JSON.parse(localStorage.getItem(USER_CACHE_KEY)||'null');return u&&u.email?u:null}catch(e){return null}
+}
 async function api(action,body){
-  const r=await fetch('/api/app?action='+encodeURIComponent(action),{method:body!==undefined?'POST':'GET',headers:{'content-type':'application/json'},body:body!==undefined?JSON.stringify(body):undefined});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||('Request failed ('+r.status+'). If this feature is not live yet, it will say so here — nothing was faked.'));
-  if(d.user)USER=d.user;
-  return d;
+  const isGet=body===undefined;
+  const timeoutMs=action==='ai'?90000:20000;
+  let lastErr=null;
+  for(let attempt=0;attempt<(isGet?2:1);attempt++){
+    try{
+      const ctl=('AbortController' in window)?new AbortController():null;
+      const timer=ctl?setTimeout(()=>ctl.abort(),timeoutMs):null;
+      const r=await fetch('/api/app?action='+encodeURIComponent(action),{method:isGet?'GET':'POST',headers:{'content-type':'application/json'},body:isGet?undefined:JSON.stringify(body),signal:ctl?ctl.signal:undefined});
+      if(timer)clearTimeout(timer);
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(d.error||('Request failed ('+r.status+'). If this feature is not live yet, it will say so here — nothing was faked.'));
+      if(d.user){USER=d.user;cacheUserSnapshot()}
+      return d;
+    }catch(e){
+      lastErr=(e&&e.name==='AbortError')?new Error('Network is slow — request timed out. Check connection and tap again.'):e;
+      if(!isGet||attempt===1||/Not logged in|Account not found/.test(lastErr.message))throw lastErr;
+      await new Promise(r=>setTimeout(r,600));
+    }
+  }
+  throw lastErr;
 }
 async function ai(kind,payload){return api('ai',Object.assign({kind},payload||{}))}
 async function saveState(key,value){
@@ -209,9 +235,9 @@ const voiceBtn=id=> (window.SpeechRecognition||window.webkitSpeechRecognition)
   : '<span class="mut small-t">Voice input: not supported in this browser</span>';
 
 /* ---------- Nav / routing ---------- */
-const TABS=[['home','Home'],['dash','Dashboard'],['syllbot','SYLLBOT'],['papers','Papers'],['pyq','PYQ'],['notes','Notes'],['mock','Mock'],['kit','Study Kit'],['plan','Plan'],['doubt','Doubt'],['drill','DRILL'],['profile','Profile'],['premium','Premium'],['admin','Admin'],['legal','Legal']];
+const TABS=[['home','Home'],['dash','Dashboard'],['syllbot','SYLLBOT'],['papers','Papers'],['pyq','PYQ'],['notes','Notes'],['mock','Mock'],['kit','Study Kit'],['plan','Plan'],['doubt','Doubt'],['drill','DRILL'],['profile','Profile'],['about','About Us'],['admin','Admin'],['legal','Legal']];
 const MOBILE_TABS=[['home','Home'],['dash','Dash'],['syllbot','SYLLBOT'],['papers','Papers']];
-const MORE_TABS=['pyq','notes','mock','kit','plan','doubt','drill','profile','premium','admin','legal'];
+const MORE_TABS=['pyq','notes','mock','kit','plan','doubt','drill','profile','about','admin','legal'];
 function navIcon(id){
   const p={
     home:'<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/>',
@@ -248,7 +274,7 @@ function show(id,arg){
   TAB=id;if(id==='legal'&&arg)LEGAL=arg;
   if(id!=='drill'&&document.body.classList.contains('drill'))exitDrill(true);
   renderNav();
-  const fn={home:vHome,dash:vDash,syllbot:vSyllbot,papers:vPapers,pyq:vPYQ,notes:vNotes,mock:vMock,kit:vKit,plan:vPlan,doubt:vDoubt,drill:vDrill,profile:vProfile,premium:vPremium,admin:vAdmin,legal:vLegal}[id]||vHome;
+  const fn={home:vHome,dash:vDash,syllbot:vSyllbot,papers:vPapers,pyq:vPYQ,notes:vNotes,mock:vMock,kit:vKit,plan:vPlan,doubt:vDoubt,drill:vDrill,profile:vProfile,about:vAbout,admin:vAdmin,legal:vLegal}[id]||vHome;
   $('main').innerHTML='';fn($('main'));window.scrollTo(0,0);enhance($('main'));enhance($('nav'));
 }
 function cyclePickerHtml(){
@@ -297,7 +323,6 @@ async function saveInlineOnboarding(){
   if(track==='VTU'&&sem<=2&&!cyc){msg.className='msg err';msg.textContent='Pick P cycle or C cycle first — Sem 1–2 subjects depend on it.';return}
   try{
     await api('save-profile',{profile:Object.assign({},profile(),{track,stream:$('inStream').value,branch:$('inBranch').value,semester:sem,cycle:track==='VTU'?cyc:profile().cycle})});
-    await api('me');
     if(!subjects().length){msg.className='msg err';msg.textContent='Saved, but subjects still empty — check track / semester / cycle above.';return}
     toast('Syllabus saved. Subjects loaded.');show(TAB);
   }catch(e){msg.className='msg err';msg.textContent='Not saved: '+e.message}
@@ -344,12 +369,8 @@ function vHome(el){
     :'<button class="btn google-btn magnetic" id="googleBtn" onclick="googleLogin()">'+googleIcon()+'<span>Continue with Google</span></button>'
     +'<div class="auth-divider"><span>or with email</span></div>')
   +'<label>Email</label><input id="email" type="email" placeholder="you@example.com" value="'+esc(USER?USER.email:'')+'"'+(USER?' disabled':'')+'>'
-  +(USER?'':'<label>Password</label><input id="pw" type="password" placeholder="Min 6 characters">'
-    +'<div class="otp-box"><label>Email OTP (no password)</label>'
-    +'<div class="row"><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">'
-    +'<button class="btn ghost magnetic" id="otpSendBtn" onclick="otpSend()">Send OTP</button>'
-    +'<button class="btn magnetic" id="otpVerifyBtn" onclick="otpVerify()">Verify OTP &amp; login</button></div>'
-    +'<p class="mut small-t" id="otpMsg">Code comes to your email, expires in 10 minutes.</p></div>')
+  +(USER?'':'<label>Password</label><input id="pw" type="password" placeholder="Min 6 characters">')
+    /* Email OTP UI hidden until a verified sending domain is ready (backend kept). */
   +'<label>Your name</label><input id="obName" placeholder="Your name" value="'+esc(p.name||'')+'">'
   +'<label>Track</label><select id="obTrack" onchange="obChange()">'+TRACKS.map(t=>'<option'+(OB.track===t?' selected':'')+'>'+t+'</option>').join('')+'</select>'
   +'<div id="obBranchFields"></div>'
@@ -381,9 +402,8 @@ function vHome(el){
   api('health').then(h=>{const e=$('health');if(e)e.textContent='Backend: '+(h.database||'')+' • AI: '+(h.ai||'')}).catch(()=>{});
   if(!USER)api('auth-config').then(c=>{
     AUTHCFG=c;const st=$('authStatus');
-    if(st)st.textContent='Google login: '+(c.google?'live':'setup pending (keys not added yet)')+' • Email OTP: '+(c.otp?'live':'setup pending (keys not added yet)')+' • Email + password: live.';
+    if(st)st.textContent='Google login: '+(c.google?'live':'setup pending')+' • Email + password: live.';
     const g=$('googleBtn');if(g&&!c.google){g.classList.add('pending');g.title='Google setup pending'}
-    const om=$('otpMsg');if(om&&!c.otp)om.textContent='Email OTP setup pending — keys not added yet. Use Google or email + password.';
   }).catch(()=>{});
 }
 function obChange(keep){
@@ -458,8 +478,7 @@ async function otpVerify(){
   om.textContent='Verifying…';
   try{
     const prof=collectProfile();
-    const d=await api('otp-verify',{email,code,profile:prof});
-    if(d.isNew)await api('save-profile',{profile:prof});
+    const d=await api('otp-verify',{email,code,profile:prof}); // server saves profile in same call
     toast(d.isNew?'Account created with OTP. Welcome!':'Logged in with OTP.');
     show(profile().track?'dash':'home');
   }catch(e){om.textContent=e.message}
@@ -468,8 +487,7 @@ async function auth(kind){
   const msg=$('loginMsg');msg.className='msg';msg.textContent='Working…';
   try{
     const prof=collectProfile();
-    await api(kind,{email:$('email').value.trim(),password:$('pw').value,profile:prof});
-    if(kind==='register')await api('save-profile',{profile:prof});
+    await api(kind,{email:$('email').value.trim(),password:$('pw').value,profile:prof}); // register saves profile server-side
     toast(kind==='register'?'Account created. Welcome!':'Logged in.');
     show('dash');
   }catch(e){msg.className='msg err';msg.textContent=e.message}
@@ -486,8 +504,7 @@ async function saveOnboarding(){
   const prof=collectProfile();const problem=onboardingProblem(prof);
   if(problem){msg.className='msg err';msg.textContent=problem;toast(problem);return}
   try{
-    await api('save-profile',{profile:prof});
-    await api('me'); // re-read from server: prove it persisted
+    await api('save-profile',{profile:prof}); // response carries server-merged profile
     if(!subjects().length)throw new Error('Saved on server but subjects came back empty — please save once more.');
     OB={};toast('Onboarding saved. Syllabus updated.');show('dash');
   }catch(e){msg.className='msg err';msg.textContent=e.message}
@@ -513,7 +530,6 @@ function weakTopics(){
 function vDash(el){
   if(needLogin(el))return;
   const p=profile(),st=state(),subs=subjects();
-  const days=p.exam?Math.ceil((new Date(p.exam+'T00:00:00')-new Date(todayKey()+'T00:00:00'))/864e5):null;
   const planKey='plan-'+todayKey();
   const planItems=st[planKey]||[
     {t:'Revise weakest subject first'+(p.weak&&p.weak[0]?(': '+p.weak[0]):''),done:false},
@@ -527,7 +543,7 @@ function vDash(el){
   const ringC=2*Math.PI*34;
   el.innerHTML='<div class="dash-hero"><div><p class="dash-hi">Hi'+(p.name?', '+esc(p.name):'')+' — ready to study?</p>'
   +'<h2 style="color:var(--c);margin:2px 0 6px">'+esc(p.track||'Your syllabus')+(p.branch?' • '+esc(p.branch):'')+(p.semester?' • Sem '+esc(p.semester):'')+(p.cycle?' • '+esc(p.cycle)+' cycle':'')+'</h2>'
-  +'<p class="dash-sub">'+(days===null?'Set your exam date to start the countdown.':days>0?('<b>'+days+' days</b> to your exam — small daily wins.'):days===0?'Exam is <b>today</b>. You have got this.':'Exam done — set the next target.')+' Streak: <b>'+sk.streak+' day'+(sk.streak===1?'':'s')+'</b></p>'
+  +'<p class="dash-sub">Small daily wins. Streak: <b>'+sk.streak+' day'+(sk.streak===1?'':'s')+'</b></p>'
   +'<button class="btn magnetic syllbot-hero" style="margin-top:16px" onclick="show(\'syllbot\')">'+syllbotIcon(28)+'<span class="syllbot-txt"><span>Ask SYLLBOT</span><small>Notes + outside-notes answers, quiz, formulas</small></span></button>'
   +'<div class="geo-row small" aria-hidden="true"><span class="geo-dot orange"></span><span class="geo-x cream">×</span><span class="geo-dot green"></span><span class="geo-tri blue"></span></div></div>'
   +'<div class="ring-wrap" title="Today plan progress"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="34" fill="none" stroke="rgba(255,240,220,.3)" stroke-width="10"/>'
@@ -535,8 +551,7 @@ function vDash(el){
   +'<div class="ring-txt"><b>'+planPct+'%</b><small>today</small></div></div></div>'
   +(p.track==='VTU'&&(+p.semester||1)<=2&&!p.cycle?cyclePickerHtml():'')
   +'<div class="grid">'
-  +'<div class="card"><h3>Exam countdown</h3><div class="big">'+(days===null?'Set exam date':days>0?days+' days':days===0?'Today!':'Done')+'</div>'
-  +'<p class="mut">'+(p.exam?('Exam: '+esc(p.exam)):'Add your exam date in onboarding.')+'</p>'
+  +'<div class="card"><h3>Your track</h3><div class="big">'+esc(p.track||'Set track')+'</div>'
   +'<p><span class="tag">'+esc(p.track||'No track')+'</span>'+(p.branch?'<span class="tag light">'+esc(p.branch)+' Sem '+esc(p.semester)+'</span>':'')+(p.cycle?'<span class="tag light">'+esc(p.cycle)+' cycle</span>':'')+(p.board?'<span class="tag light">'+esc(p.board)+'</span>':'')+'</p></div>'
   +'<div class="card"><h3>Streak</h3><div class="big">'+sk.streak+' day'+(sk.streak===1?'':'s')+'</div>'
   +'<ul class="pts"><li>'+(sk.activeToday?'Active today — streak safe.':'Tick one plan item today to keep the streak.')+'</li>'

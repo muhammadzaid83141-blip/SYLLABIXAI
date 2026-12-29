@@ -572,12 +572,12 @@ function vProfile(el){
   longPress($('logoutBtn'),700,()=>{
     openHold('Confirm logout?','<ul class="pts"><li>Step 2 of 2.</li><li>You will need your email + password to login again.</li></ul>','HOLD TO LOGOUT',async()=>{
       try{await api('logout',{})}catch(e){}
-      USER=null;deck=[];toast('Logged out. Enter your email to login again.');show('home');
+      USER=null;deck=[];cacheUserSnapshot();toast('Logged out. Enter your email to login again.');show('home');
     });
   });
   longPress($('deleteBtn'),700,()=>{
     openHold('Delete account permanently?','<ul class="pts"><li>Step 2 of 2.</li><li>Notes, files, papers, mocks and progress are permanently deleted.</li><li>This cannot be undone.</li></ul>','HOLD TO DELETE ACCOUNT',async()=>{
-      try{await api('delete-account',{});USER=null;deck=[];toast('Account deleted.');show('home')}
+      try{await api('delete-account',{});USER=null;deck=[];cacheUserSnapshot();toast('Account deleted.');show('home')}
       catch(e){toast('Not deleted: '+e.message)}
     });
   });
@@ -629,32 +629,42 @@ async function saveFreeze(on){
   if(ok)toast(on?'Streak freeze ON.':'Streak freeze OFF.');
 }
 
-/* ---------- PREMIUM ---------- */
-function vPremium(el){
-  el.innerHTML='<h2>Premium</h2>'
-  +'<div class="card"><h3>Free vs Premium</h3>'
-  +'<div style="overflow-x:auto"><table><tr><th>Feature</th><th>Free</th><th>Premium</th></tr>'
-  +[['Dashboard, countdown, streak','Yes','Yes'],
-    ['Syllabus tracker + planner','Yes','Yes'],
-    ['Notes upload (3.5 MB/file) + Ask AI','Yes','Higher limits (planned)'],
-    ['Papers: fetch exact + generate + PDF','Yes','More generations (planned)'],
-    ['PYQ analysis','Yes','Deeper analysis (planned)'],
-    ['Mock tests + topic analysis','Yes','Mock series packs (planned)'],
-    ['One-shot packs + formula sheets','Yes','All subjects pack (planned)'],
-    ['ULTRA DRILL MODE','Yes','Yes'],
-    ['Priority AI speed','—','Planned']]
-    .map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')
-  +'</table></div></div>'
-  +'<div class="grid"><div class="card"><h3>Payment</h3><ul class="pts">'
-  +'<li><b>Payment is coming soon.</b> No payment is taken on this site right now.</li>'
-  +'<li>Everything above marked Free works today with your account.</li>'
-  +'<li>When payment launches, pricing will be shown here first — no surprise charges.</li></ul>'
-  +'<button class="btn ghost" onclick="toast(\'Payment coming soon — nothing to pay today.\')">Notify me (coming soon)</button></div>'
-  +'<div class="card"><h3>Referral</h3><ul class="pts">'
-  +(USER?'<li>Your code: <b>'+esc(USER.refCode||'—')+'</b></li><li>Friends joined: <b>'+(USER.referrals||0)+'</b></li>'
-    :'<li>Login to get your referral code.</li>')
-  +'<li>Invite friends from Profile — copy text is ready there.</li></ul>'
-  +'<button class="btn" onclick="show(\'profile\')">Go to Profile</button></div></div>';
+/* ---------- ABOUT US ---------- */
+function vAbout(el){
+  el.innerHTML='<h2>About Us</h2>'
+  +'<div class="card geo-hero"><div class="geo-row"><span class="geo-circle orange"></span><span class="geo-dot blue"></span><span class="geo-x">×</span><span class="geo-dot green"></span></div>'
+  +'<h1 style="font-size:clamp(32px,7vw,52px)">one syllabus.<br>one plan.<br><span class="hero-under">no panic.</span></h1>'
+  +'<p class="hero-lead">SYLLABIXAI is a free study platform built for students who are tired of searching everywhere the night before an exam. Everything here starts from <b>your</b> syllabus — nothing generic, nothing random.</p></div>'
+  +'<div class="card"><h3>Our mission</h3><ul class="pts">'
+  +'<li>Help <b>Class 10 &amp; 12 (any board), JEE, NEET, KCET and VTU engineering</b> students revise faster and score better.</li>'
+  +'<li>One place for papers, PYQ, notes, mocks and last-night revision — instead of 10 apps and random PDFs.</li>'
+  +'<li>Make quality study help free and simple, on any phone.</li></ul></div>'
+  +'<div class="card"><h3>What you get</h3><ul class="pts">'
+  +'<li><b>SYLLBOT:</b> your study chatbot — answers from your notes first, outside notes clearly labeled.</li>'
+  +'<li><b>Papers + answers:</b> fetch exact paper sources, or generate a model paper — Download PDF and Download with Answers, always.</li>'
+  +'<li><b>PYQ analysis:</b> repeated questions, unit weightage and expected topics (labeled as predictions).</li>'
+  +'<li><b>Notes AI:</b> upload PDF, photos and documents; ask questions, make flashcards and MCQs from your own notes.</li>'
+  +'<li><b>Mock tests:</b> real exam interface — timer, palette, mark for review, topic-wise analysis.</li>'
+  +'<li><b>ULTRA DRILL MODE:</b> hold 10 seconds before the exam for rapid-fire revision.</li>'
+  +'<li><b>Study Kit + Plan:</b> one-shot packs, formula sheets, SGPA tools, syllabus tracker and planner.</li></ul></div>'
+  +'<div class="card"><h3>How it works</h3><ol class="pts">'
+  +'<li><b>Login</b> with Google, email OTP, or email + password.</li>'
+  +'<li><b>Tell your syllabus</b> — class/board, or VTU branch, semester and P/C cycle.</li>'
+  +'<li><b>Study your way</b> — dashboard plan, papers, PYQ, notes AI, mocks.</li>'
+  +'<li><b>Night before?</b> Hold the Drill button for 10 seconds and revise fast.</li></ol>'
+  +'<button class="btn magnetic" onclick="show(\'home\')">Start studying</button></div>'
+  +'<div class="card"><h3>Our values — honest, always</h3><ul class="pts">'
+  +'<li><b>Syllabus-only:</b> no generic subjects before you tell us your class, branch, semester and cycle.</li>'
+  +'<li><b>Detailed answers:</b> full explanations sized to the marks — never one-line answers.</li>'
+  +'<li><b>Symbols as signs:</b> θ π Δ √ ∫ — written properly, like your exam paper.</li>'
+  +'<li><b>Sources shown:</b> paper sources, note sources and predictions are labeled — generated content is never passed off as official.</li>'
+  +'<li><b>Your data is yours:</b> notes and files are private to your account; delete everything anytime in Profile.</li>'
+  +'<li><b>No fake promises:</b> AI can make mistakes — we say so, and you should verify important answers with your textbook or teacher.</li></ul></div>'
+  +'<div class="card"><h3>Contact us</h3><ul class="pts">'
+  +'<li>Questions, feedback or a bug to report? Email us:</li>'
+  +'<li><a href="mailto:tonyxmusexpersonal@gmail.com" style="color:var(--b);font-weight:900">tonyxmusexpersonal@gmail.com</a></li>'
+  +'<li>Students: mention your class / track and the section where you got stuck — it helps us fix faster.</li></ul>'
+  +'<a class="btn magnetic" style="text-decoration:none;display:inline-block" href="mailto:tonyxmusexpersonal@gmail.com?subject=SYLLABIXAI%20feedback">Email SYLLABIXAI</a></div>';
 }
 
 /* ---------- ADMIN ---------- */
@@ -672,7 +682,6 @@ async function loadAdmin(){
   const checklist=[
     ['Custom domain','Pending — running on free Vercel subdomain'],
     ['Google login + Email OTP','Live once keys are added in Vercel env (see Admin checklist); email + password always live'],
-    ['Payment gateway','Pending — Premium page says coming soon'],
     ['Analytics','Pending — not installed yet'],
     ['AI key (GEMINI_API_KEY)','Check health on Home — AI routes need it in Vercel'],
     ['Reminder delivery (push/email)','Pending — preference saved only']];
@@ -701,9 +710,8 @@ async function setToggleUI(key,value,box){
 const LEGAL_PAGES={
 privacy:['Privacy Policy',['Your notes, files, papers, mocks and profile are private to your account.','We store account data to run SYLLABIXAI features you use: dashboard, papers, notes AI, mocks, planner, drill.','Uploaded files are stored in private storage linked to your account, max 3.5 MB per file.','AI features send your question / note text / image to the AI provider only to generate your answer.','We do not sell your personal data.','Delete your account anytime in Profile (two-step) — your data is permanently deleted.','Analytics: we may use Google Analytics (GA4) for anonymous visit statistics (pages viewed, device type) with IP anonymization and no ad personalization. No notes, questions, email or personal data are sent to Analytics.']],
 terms:['Terms of Use',['SYLLABIXAI is a study-help tool for Class 10/12, JEE, NEET, KCET and VTU students.','AI answers, model papers and PYQ expected topics can contain mistakes. Expected topics are predictions, not guarantees.','Always verify important answers with your textbook, teacher or official syllabus.','Fetched paper sources link to third-party sites; their content belongs to them.','Do not upload content you do not have the right to use.','Do not misuse the service (spam, scraping, attacking the backend). Accounts may be removed for misuse.','Features marked coming soon / pending are not live yet.']],
-refund:['Refund Policy',['Payment is not live yet — no payment is taken on SYLLABIXAI right now, so there is nothing to refund today.','When Premium payment launches, the refund window and process will be published here before any charge.','No surprise charges: pricing is shown before payment, always.']],
-support:['Support',['Login trouble: check email spelling, then password (min 6 characters).','Upload rejected: file must be under 3.5 MB. Compress or split, then retry.','AI error shown on screen is the real error — wait a moment and retry. Nothing is faked.','Wrong subjects: fix track / branch / semester / cycle in Home onboarding, or add your own subject in Profile.','Login routes: Continue with Google, email OTP code, or email + password. If Google/OTP says setup pending, keys are not added yet — email + password still works.']],
-pricing:['Pricing',['Free: dashboard, tracker, planner, notes + Ask AI, papers + PDF, PYQ, mocks, study kit, ULTRA DRILL.','Premium: higher limits and packs — planned, payment coming soon.','No payment is taken today. Prices will be listed here before launch.','Referral: invite friends with your code from Profile.']]};
+refund:['Refund Policy',['SYLLABIXAI is free — no payment is taken on this site, so there is nothing to refund.','If paid plans ever launch, pricing and the refund process will be published here before any charge.']],
+support:['Support',['Contact: tonyxmusexpersonal@gmail.com — questions, feedback and bug reports welcome.','Login trouble: check email spelling, then password (min 6 characters).','Upload rejected: file must be under 3.5 MB. Compress or split, then retry.','AI error shown on screen is the real error — wait a moment and retry. Nothing is faked.','Wrong subjects: fix track / branch / semester / cycle in Home onboarding, or add your own subject in Profile.','Login routes: Continue with Google, email OTP code, or email + password. If Google/OTP says setup pending, keys are not added yet — email + password still works.']]};
 function vLegal(el){
   const keys=Object.keys(LEGAL_PAGES);
   if(!LEGAL_PAGES[LEGAL])LEGAL='privacy';
@@ -749,8 +757,13 @@ function enhance(root){
 
 /* ---------- Init ---------- */
 (async function init(){
+  // Instant paint: cached snapshot (or Home) shows immediately; the server
+  // check runs in background instead of leaving a blank screen.
+  USER=cachedUserSnapshot();
   renderNav();enhance(document.body);
-  try{const d=await api('me');USER=d.user||null}catch(e){USER=null}
+  const _q0=new URLSearchParams(location.search);
+  if(!_q0.get('auth'))show(USER&&profile().track?'dash':'home');
+  try{const d=await api('me');USER=d.user||null;cacheUserSnapshot()}catch(e){USER=null;cacheUserSnapshot()}
   const _q=new URLSearchParams(location.search);const _auth=_q.get('auth');
   const _tab=_q.get('tab');
   if(_auth==='google-ok'&&USER){
@@ -762,7 +775,7 @@ function enhance(root){
     show('home');
     toast(_auth==='google-pending'?'Google login setup pending — keys not added yet. Use email login.':'Google login did not complete. Try again or use email login.');
     history.replaceState(null,'',location.pathname);
-  }else show(_tab&&['syllbot','drill','dash','notes','mock','papers'].includes(_tab)?_tab:(USER?'dash':'home'));
+  }else show(_tab&&['syllbot','drill','dash','notes','mock','papers','about'].includes(_tab)?_tab:(USER?(profile().track?'dash':'home'):'home'));
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('/sw.js').catch(()=>{/* SW file may land with backend build */});
   }

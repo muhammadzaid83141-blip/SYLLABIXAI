@@ -53,20 +53,31 @@ async function readJsonBlob(pathname) {
     return JSON.parse(await new Response(r.stream).text());
   } catch { return null; }
 }
+// Warm-instance micro-cache: repeated me/login calls on the same function
+// instance skip two Blob round-trips. 3s TTL + invalidated on every write,
+// so it can never resurrect a stale profile (profile blob still wins).
+const userCache = new Map();
+const clone = (v) => JSON.parse(JSON.stringify(v));
 export async function loadUser(email) {
   if (!hasBlob()) return null;
+  const hit = userCache.get(email);
+  if (hit && Date.now() - hit.at < 3000) return clone(hit.u);
   const [u, prof] = await Promise.all([readJsonBlob(userPath(email)), readJsonBlob(profilePath(email))]);
   if (!u) return null;
   if (prof && typeof prof === 'object') u.profile = { ...(u.profile || {}), ...prof };
+  if (userCache.size > 200) userCache.clear();
+  userCache.set(email, { at: Date.now(), u: clone(u) });
   return u;
 }
 export async function saveUser(user) {
+  userCache.delete(user.email);
   // Deliberately does NOT write the profile blob (see above).
   await put(userPath(user.email), JSON.stringify(user), {
     access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
   });
 }
 export async function saveProfileBlob(email, profile) {
+  userCache.delete(email);
   await put(profilePath(email), JSON.stringify(profile || {}), {
     access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
   });
@@ -79,6 +90,7 @@ export async function deleteUserRecord(email) {
   try { await del(userPath(email)); } catch {}
 }
 export async function deleteUser(email) {
+  userCache.delete(email);
   const u = await loadUser(email);
   if (u?.files) for (const f of u.files) { if (f.pathname) { try { await del(f.pathname); } catch {} } }
   if (u?.refCode) { try { await del(`refs/${u.refCode}.json`); } catch {} }

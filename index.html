@@ -141,8 +141,8 @@ footer a:hover{text-decoration:underline}
 .holdbtn{position:relative;overflow:hidden;width:100%;padding:16px;border-radius:14px;border:0;background:#111;color:var(--c);font-weight:900;cursor:pointer;font:inherit;touch-action:none;user-select:none;-webkit-user-select:none}
 .holdbtn .fill{position:absolute;inset:0;width:0;background:var(--bad);opacity:.85}
 .holdbtn span{position:relative;z-index:1}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#111;color:var(--c);padding:13px 20px;border-radius:999px;font-weight:700;z-index:200;transition:transform .3s;max-width:92vw;text-align:center}
-#toast.on{transform:translateX(-50%) translateY(0)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(220%);opacity:0;visibility:hidden;pointer-events:none;background:linear-gradient(120deg,#790B13,#a31621);color:var(--c);border:1.5px solid var(--c);padding:13px 20px;border-radius:999px;font-weight:700;z-index:200;transition:transform .3s,opacity .25s,visibility .3s;max-width:92vw;text-align:center;box-shadow:0 12px 28px rgba(77,5,12,.4)}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
 .avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--b);background:#fff}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .kv b{color:var(--b)}
@@ -371,8 +371,9 @@ body.kb-open #installWrap{display:none!important}
  .nav-mobile button.on{background:linear-gradient(120deg,#790B13,#a31621);color:var(--c);box-shadow:0 6px 14px rgba(121,11,19,.35)}
  .nav-mobile button:hover{transform:none;box-shadow:none}
  .nav-mobile button.on:hover{box-shadow:0 6px 14px rgba(121,11,19,.35)}
- body.drill .nav-mobile button{color:var(--c)}
- body.drill .nav-mobile button.on{background:var(--c);color:#000}
+ body.drill nav{background:#fff8ec;border-color:var(--line)}
+ body.drill .nav-mobile button{color:var(--b)}
+ body.drill .nav-mobile button.on{background:linear-gradient(120deg,#790B13,#a31621);color:var(--c)}
  main{padding-bottom:112px}
  footer{padding-bottom:122px}
  #installWrap{right:12px;bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -508,7 +509,7 @@ main{padding:24px var(--gutter) 56px}
 <footer>
 <div>SYLLABIXAI • One syllabus. One plan. No last-night panic.</div>
 <div style="margin-top:10px">
-<a onclick="show('legal','privacy')">Privacy</a><a onclick="show('legal','terms')">Terms</a><a onclick="show('legal','refund')">Refund</a><a onclick="show('legal','support')">Support</a><a onclick="show('legal','pricing')">Pricing</a><a onclick="show('premium')">Premium</a>
+<a onclick="show('legal','privacy')">Privacy</a><a onclick="show('legal','terms')">Terms</a><a onclick="show('legal','refund')">Refund</a><a onclick="show('legal','support')">Support</a><a onclick="show('about')">About Us</a><a href="mailto:tonyxmusexpersonal@gmail.com" style="text-decoration:none">Contact</a>
 </div>
 <div style="margin-top:16px">
 <strong style="color:var(--b)">Share SYLLABIXAI with your class</strong>
@@ -532,5 +533,5 @@ main{padding:24px var(--gutter) 56px}
 <button class="holdbtn" id="hmHold"><div class="fill" id="hmFill"></div><span id="hmHoldTxt">HOLD TO CONFIRM</span></button>
 <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeHold()">Cancel — do nothing</button>
 </div></div>
-<div id="moreBackdrop" onclick="closeMore()"></div><div id="moreSheet" role="dialog" aria-label="More sections" aria-hidden="true"><div class="more-handle"></div><div class="more-head"><h3>More sections</h3><button class="more-close" aria-label="Close more menu" onclick="closeMore()">×</button></div><div class="more-grid"><button class="more-item" data-tab="pyq" onclick="show('pyq')"><span class="mi-ic">P</span>PYQ</button><button class="more-item" data-tab="notes" onclick="show('notes')"><span class="mi-ic">N</span>Notes</button><button class="more-item" data-tab="mock" onclick="show('mock')"><span class="mi-ic">M</span>Mock</button><button class="more-item" data-tab="kit" onclick="show('kit')"><span class="mi-ic">S</span>Study Kit</button><button class="more-item" data-tab="plan" onclick="show('plan')"><span class="mi-ic">Pl</span>Plan</button><button class="more-item" data-tab="doubt" onclick="show('doubt')"><span class="mi-ic">?</span>Doubt</button><button class="more-item" data-tab="drill" onclick="show('drill')"><span class="mi-ic">D</span>Drill</button><button class="more-item" data-tab="profile" onclick="show('profile')"><span class="mi-ic">Pr</span>Profile</button></div><div class="more-sub"><button class="more-item" data-tab="premium" onclick="show('premium')">Premium</button><button class="more-item" data-tab="admin" onclick="show('admin')">Admin</button><button class="more-item" data-tab="legal" onclick="show('legal')">Legal</button></div></div><div id="installWrap"><button id="installBtn" onclick="installApp()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m6.5 10 5.5 5.5L17.5 10"/><path d="M4 20h16"/></svg>Install app</button><button id="installClose" aria-label="Dismiss install prompt" onclick="dismissInstall(event)">×</button></div><div id="toast"></div>
+<div id="moreBackdrop" onclick="closeMore()"></div><div id="moreSheet" role="dialog" aria-label="More sections" aria-hidden="true"><div class="more-handle"></div><div class="more-head"><h3>More sections</h3><button class="more-close" aria-label="Close more menu" onclick="closeMore()">×</button></div><div class="more-grid"><button class="more-item" data-tab="pyq" onclick="show('pyq')"><span class="mi-ic">P</span>PYQ</button><button class="more-item" data-tab="notes" onclick="show('notes')"><span class="mi-ic">N</span>Notes</button><button class="more-item" data-tab="mock" onclick="show('mock')"><span class="mi-ic">M</span>Mock</button><button class="more-item" data-tab="kit" onclick="show('kit')"><span class="mi-ic">S</span>Study Kit</button><button class="more-item" data-tab="plan" onclick="show('plan')"><span class="mi-ic">Pl</span>Plan</button><button class="more-item" data-tab="doubt" onclick="show('doubt')"><span class="mi-ic">?</span>Doubt</button><button class="more-item" data-tab="drill" onclick="show('drill')"><span class="mi-ic">D</span>Drill</button><button class="more-item" data-tab="profile" onclick="show('profile')"><span class="mi-ic">Pr</span>Profile</button></div><div class="more-sub"><button class="more-item" data-tab="about" onclick="show('about')">About Us</button><button class="more-item" data-tab="admin" onclick="show('admin')">Admin</button><button class="more-item" data-tab="legal" onclick="show('legal')">Legal</button></div></div><div id="installWrap"><button id="installBtn" onclick="installApp()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m6.5 10 5.5 5.5L17.5 10"/><path d="M4 20h16"/></svg>Install app</button><button id="installClose" aria-label="Dismiss install prompt" onclick="dismissInstall(event)">×</button></div><div id="toast"></div>
 <script defer src="/app1.js"></script><script defer src="/app3.js"></script><script defer src="/app2.js"></script></body></html>
