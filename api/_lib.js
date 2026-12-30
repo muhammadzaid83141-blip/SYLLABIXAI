@@ -1,7 +1,22 @@
-import { put, get, del, list } from '@vercel/blob';
 import crypto from 'node:crypto';
 
+// @vercel/blob is imported lazily: production storage is Upstash Redis
+// (see below) after the Blob store was suspended for Hobby quota
+// (2026-12-30 — every login/register write failed with
+// "Vercel Blob: This store has been suspended."). Blob stays as a
+// read/write fallback only when Redis env vars are absent.
+let blobMod = null;
+async function blob() {
+  if (!blobMod) blobMod = await import('@vercel/blob');
+  return blobMod;
+}
+
 export const hasBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+export const redisUrl = () => process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
+export const redisToken = () => process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
+export const hasRedis = () => !!(redisUrl() && redisToken());
+export const hasStorage = () => hasRedis() || hasBlob();
+export const storageMode = () => (hasRedis() ? 'upstash-redis' : hasBlob() ? 'vercel-blob-private' : 'not-configured');
 export const hasAI = () => !!(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
 export const hasGoogle = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 export const hasOTP = () => !!(process.env.RESEND_API_KEY && process.env.OTP_FROM_EMAIL);
@@ -39,6 +54,154 @@ export function sessionEmail(req) {
 export const cookie = (val, maxAge = 30 * 86400) =>
   `sx_session=${encodeURIComponent(val)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
+// ---- Redis (Upstash REST) record storage ----
+// Every record is one string key sx:rec:<pathname>, value AES-256-GCM
+// encrypted with a server-only secret, so the database only ever holds
+// ciphertext (emails/password hashes/notes are never plain in Redis).
+// sx:keys is a set index of pathnames for admin counts.
+const encKey = () => {
+  const s = process.env.KV_ENCRYPTION_KEY || process.env.SESSION_SECRET || process.env.BLOB_READ_WRITE_TOKEN;
+  return s ? crypto.createHash('sha256').update(String(s)).digest() : null;
+};
+function encodeVal(obj) {
+  const plain = JSON.stringify(obj);
+  const key = encKey();
+  if (!key) return 'j.' + Buffer.from(plain).toString('base64url');
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ct = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
+  return 'e.' + Buffer.concat([iv, cipher.getAuthTag(), ct]).toString('base64url');
+}
+function decodeVal(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  try {
+    if (raw.startsWith('j.')) return JSON.parse(Buffer.from(raw.slice(2), 'base64url').toString('utf8'));
+    if (!raw.startsWith('e.')) return null;
+    const buf = Buffer.from(raw.slice(2), 'base64url');
+    const decipher = crypto.createDecipheriv('aes-256-gcm', encKey(), buf.subarray(0, 12));
+    decipher.setAuthTag(buf.subarray(12, 28));
+    return JSON.parse(Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString('utf8'));
+  } catch { return null; }
+}
+async function redisCmd(...args) {
+  const r = await fetch(redisUrl(), {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + redisToken(), 'content-type': 'application/json' },
+    body: JSON.stringify(args.map(String)),
+    signal: AbortSignal.timeout(10000),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error('Redis error: ' + String(d.error || r.status).slice(0, 200));
+  return d.result;
+}
+async function redisPipeline(cmds) {
+  const r = await fetch(redisUrl().replace(/\/$/, '') + '/pipeline', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + redisToken(), 'content-type': 'application/json' },
+    body: JSON.stringify(cmds.map(c => c.map(String))),
+    signal: AbortSignal.timeout(15000),
+  });
+  const d = await r.json().catch(() => []);
+  if (!r.ok || !Array.isArray(d)) throw new Error('Redis pipeline error: ' + r.status);
+  const bad = d.find(x => x && x.error);
+  if (bad) throw new Error('Redis error: ' + String(bad.error).slice(0, 200));
+  return d.map(x => x.result);
+}
+const recKey = (pathname) => 'sx:rec:' + pathname;
+async function redisGetJson(pathname) {
+  return decodeVal(await redisCmd('GET', recKey(pathname)));
+}
+async function redisSetJson(pathname, obj) {
+  await redisPipeline([
+    ['SET', recKey(pathname), encodeVal(obj)],
+    ['SADD', 'sx:keys', pathname],
+  ]);
+}
+async function redisDel(pathname) {
+  await redisPipeline([
+    ['DEL', recKey(pathname)],
+    ['SREM', 'sx:keys', pathname],
+  ]);
+}
+
+// Generic record read/write/delete: Redis first, Blob fallback.
+async function readRecord(pathname) {
+  if (hasRedis()) {
+    try { return await redisGetJson(pathname); } catch { return null; }
+  }
+  if (!hasBlob()) return null;
+  try {
+    const { get } = await blob();
+    const r = await get(pathname, { access: 'private', useCache: false });
+    if (!r || !r.stream) return null;
+    return JSON.parse(await new Response(r.stream).text());
+  } catch { return null; }
+}
+async function writeRecord(pathname, obj) {
+  if (hasRedis()) return redisSetJson(pathname, obj);
+  const { put } = await blob();
+  await put(pathname, JSON.stringify(obj), {
+    access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
+  });
+}
+async function deleteRecord(pathname) {
+  if (!pathname) return;
+  try {
+    if (hasRedis()) { await redisDel(pathname); return; }
+    const { del } = await blob();
+    await del(pathname);
+  } catch {}
+}
+
+// Binary note files: chunked base64 records in Redis (700 KB chunks stay
+// well under REST request limits), Blob fallback when Redis is absent.
+export async function saveFileData(pathname, buf, mime) {
+  if (!hasRedis()) {
+    const { put } = await blob();
+    await put(pathname, buf, { access: 'private', contentType: mime || 'application/octet-stream', addRandomSuffix: false });
+    return;
+  }
+  const b64 = buf.toString('base64');
+  const CHUNK = 700 * 1024;
+  const chunks = Math.max(1, Math.ceil(b64.length / CHUNK));
+  const cmds = [['SET', recKey(pathname), encodeVal({ __file: true, mime: mime || '', chunks, size: buf.length })],
+    ['SADD', 'sx:keys', pathname]];
+  for (let i = 0; i < chunks; i++) {
+    cmds.push(['SET', recKey(pathname) + '#' + i, encodeVal({ d: b64.slice(i * CHUNK, (i + 1) * CHUNK) })]);
+  }
+  await redisPipeline(cmds);
+}
+export async function loadFileData(pathname) {
+  if (!hasRedis()) {
+    const { get } = await blob();
+    const r = await get(pathname, { access: 'private' });
+    if (!r || !r.stream) return null;
+    return Buffer.from(await new Response(r.stream).arrayBuffer());
+  }
+  const meta = await redisGetJson(pathname);
+  if (!meta || !meta.__file) return null;
+  const parts = [];
+  for (let i = 0; i < meta.chunks; i++) {
+    const c = await redisGetJson(pathname + '#' + i);
+    if (!c || typeof c.d !== 'string') return null;
+    parts.push(c.d);
+  }
+  return Buffer.from(parts.join(''), 'base64');
+}
+export async function deleteFileData(pathname) {
+  if (!pathname) return;
+  if (hasRedis()) {
+    try {
+      const meta = await redisGetJson(pathname).catch(() => null);
+      const cmds = [['DEL', recKey(pathname)], ['SREM', 'sx:keys', pathname]];
+      if (meta && meta.__file) for (let i = 0; i < meta.chunks; i++) cmds.push(['DEL', recKey(pathname) + '#' + i]);
+      await redisPipeline(cmds);
+    } catch {}
+    return;
+  }
+  await deleteRecord(pathname);
+}
+
 const userPath = (email) => `users/${uid(email)}.json`;
 // Profile lives in its OWN blob. The user record is rewritten whole by many
 // actions (state, notes, AI saves); a concurrent/stale whole-record save used
@@ -46,20 +209,14 @@ const userPath = (email) => `users/${uid(email)}.json`;
 // "Complete onboarding first" after saving). Separate blob = profile can only
 // be changed by an explicit profile save.
 const profilePath = (email) => `profiles/${uid(email)}.json`;
-async function readJsonBlob(pathname) {
-  try {
-    const r = await get(pathname, { access: 'private', useCache: false });
-    if (!r || !r.stream) return null;
-    return JSON.parse(await new Response(r.stream).text());
-  } catch { return null; }
-}
+const readJsonBlob = readRecord;
 // Warm-instance micro-cache: repeated me/login calls on the same function
 // instance skip two Blob round-trips. 3s TTL + invalidated on every write,
 // so it can never resurrect a stale profile (profile blob still wins).
 const userCache = new Map();
 const clone = (v) => JSON.parse(JSON.stringify(v));
 export async function loadUser(email) {
-  if (!hasBlob()) return null;
+  if (!hasStorage()) return null;
   const hit = userCache.get(email);
   if (hit && Date.now() - hit.at < 3000) return clone(hit.u);
   const [u, prof] = await Promise.all([readJsonBlob(userPath(email)), readJsonBlob(profilePath(email))]);
@@ -72,34 +229,32 @@ export async function loadUser(email) {
 export async function saveUser(user) {
   userCache.delete(user.email);
   // Deliberately does NOT write the profile blob (see above).
-  await put(userPath(user.email), JSON.stringify(user), {
-    access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
-  });
+  await writeRecord(userPath(user.email), user);
 }
 export async function saveProfileBlob(email, profile) {
   userCache.delete(email);
-  await put(profilePath(email), JSON.stringify(profile || {}), {
-    access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
-  });
+  await writeRecord(profilePath(email), profile || {});
 }
 export async function deleteProfileBlob(email) {
-  try { await del(profilePath(email)); } catch {}
+  await deleteRecord(profilePath(email));
 }
 // Delete only the user record blob (files stay) — used by change-email.
 export async function deleteUserRecord(email) {
-  try { await del(userPath(email)); } catch {}
+  userCache.delete(email);
+  await deleteRecord(userPath(email));
+  userCache.delete(email);
 }
 export async function deleteUser(email) {
   userCache.delete(email);
   const u = await loadUser(email);
-  if (u?.files) for (const f of u.files) { if (f.pathname) { try { await del(f.pathname); } catch {} } }
-  if (u?.refCode) { try { await del(`refs/${u.refCode}.json`); } catch {} }
+  if (u?.files) for (const f of u.files) { if (f.pathname) await deleteFileData(f.pathname); }
+  if (u?.refCode) await deleteRecord(`refs/${u.refCode}.json`);
   await deleteProfileBlob(email);
   await deleteUserRecord(email);
+  userCache.delete(email);
 }
 export async function deleteBlob(pathname) {
-  if (!pathname) return;
-  try { await del(pathname); } catch {}
+  await deleteFileData(pathname);
 }
 
 // Fill in fields added after launch so old accounts keep working.
@@ -141,19 +296,13 @@ export async function readBody(req) {
 
 // ---- Generic private JSON blobs (OTP records etc.) ----
 export async function loadJsonBlob(pathname) {
-  if (!hasBlob()) return null;
-  try {
-    const r = await get(pathname, { access: 'private', useCache: false });
-    if (!r || !r.stream) return null;
-    return JSON.parse(await new Response(r.stream).text());
-  } catch { return null; }
+  if (!hasStorage()) return null;
+  return readRecord(pathname);
 }
 export async function saveJsonBlob(pathname, obj) {
-  await put(pathname, JSON.stringify(obj), {
-    access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
-  });
+  await writeRecord(pathname, obj);
 }
-export async function deleteJsonBlob(pathname) { try { await del(pathname); } catch {} }
+export async function deleteJsonBlob(pathname) { await deleteRecord(pathname); }
 
 // Signed short-lived value (OAuth state cookie): base64url(json).hmac
 export function signValue(obj) {
@@ -178,42 +327,34 @@ export function otpMatches(email, code, storedHash) {
 
 // ---- Referral index: refs/<code>.json -> { email } ----
 export async function saveRefIndex(code, email) {
-  if (!code || !email || !hasBlob()) return;
-  try {
-    await put(`refs/${code}.json`, JSON.stringify({ email }), {
-      access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
-    });
-  } catch {}
+  if (!code || !email || !hasStorage()) return;
+  try { await writeRecord(`refs/${code}.json`, { email }); } catch {}
 }
 export async function loadRefEmail(code) {
-  if (!code || !hasBlob()) return null;
-  try {
-    const r = await get(`refs/${code}.json`, { access: 'private', useCache: false });
-    if (!r || !r.stream) return null;
-    const d = JSON.parse(await new Response(r.stream).text());
-    return d.email || null;
-  } catch { return null; }
+  if (!code || !hasStorage()) return null;
+  const d = await readRecord(`refs/${code}.json`);
+  return (d && d.email) || null;
 }
 
 // ---- Global settings / feature toggles: settings.json ----
 export async function loadSettings() {
-  if (!hasBlob()) return {};
-  try {
-    const r = await get('settings.json', { access: 'private', useCache: false });
-    if (!r || !r.stream) return {};
-    const d = JSON.parse(await new Response(r.stream).text());
-    return (d && typeof d === 'object') ? (d.toggles || {}) : {};
-  } catch { return {}; }
+  if (!hasStorage()) return {};
+  const d = await readRecord('settings.json');
+  return (d && typeof d === 'object') ? (d.toggles || {}) : {};
 }
 export async function saveSettings(toggles, updatedBy) {
-  await put('settings.json', JSON.stringify({ toggles, updatedAt: Date.now(), updatedBy: updatedBy || '' }), {
-    access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
-  });
+  await writeRecord('settings.json', { toggles, updatedAt: Date.now(), updatedBy: updatedBy || '' });
 }
 
-// Count blobs under a prefix (capped at 1000, flagged if there are more).
+// Count records under a prefix (admin stats).
 export async function countBlobs(prefix) {
   try {
+    if (hasRedis()) {
+      const members = await redisCmd('SMEMBERS', 'sx:keys');
+      const all = Array.isArray(members) ? members : [];
+      return { count: all.filter(k => String(k).startsWith(prefix)).length, capped: false };
+    }
+    const { list } = await blob();
     const r = await list({ prefix, limit: 1000 });
     return { count: (r.blobs || []).length, capped: !!r.hasMore };
   } catch { return { count: 0, capped: false }; }

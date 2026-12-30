@@ -1,7 +1,6 @@
-import { put, get } from '@vercel/blob';
 import crypto from 'node:crypto';
 import {
-  hasBlob, hasAI, loadUser, saveUser, deleteUser, deleteUserRecord, deleteBlob,
+  hasBlob, hasStorage, storageMode, saveFileData, loadFileData, hasAI, loadUser, saveUser, deleteUser, deleteUserRecord, deleteBlob,
   publicUser, ensureDefaults, hashPw, checkPw, signSession, sessionEmail, cookie,
   json, readBody, aiText, cleanAI, deepClean, parseAIJson, STYLE, uid,
   refCodeFor, saveRefIndex, loadRefEmail, loadSettings, saveSettings, countBlobs,
@@ -103,7 +102,7 @@ function redirect(res, url, cookies) {
 export default async function handler(req, res) {
   try {
     const action = (req.query?.action) || '';
-    if (action === 'health') return json(res, 200, { ok: true, backend: 'vercel-functions', database: hasBlob() ? 'vercel-blob-private' : 'not-configured', ai: hasAI() ? 'configured' : 'ai-key-not-configured', auth: 'email-password-session', google: hasGoogle() ? 'configured' : 'pending-keys', otp: hasOTP() ? 'configured' : 'pending-keys', otpGoogle: (hasGoogle() && hasOTP()) ? 'configured' : 'pending-keys', adminConfigured: !!adminEmail() });
+    if (action === 'health') return json(res, 200, { ok: true, backend: 'vercel-functions', database: storageMode(), ai: hasAI() ? 'configured' : 'ai-key-not-configured', auth: 'email-password-session', google: hasGoogle() ? 'configured' : 'pending-keys', otp: hasOTP() ? 'configured' : 'pending-keys', otpGoogle: (hasGoogle() && hasOTP()) ? 'configured' : 'pending-keys', adminConfigured: !!adminEmail() });
     if (action === 'auth-config') return json(res, 200, { google: hasGoogle(), otp: hasOTP(), password: true });
     if (action === 'google-start') {
       if (!hasGoogle()) return redirect(res, '/?auth=google-pending');
@@ -123,7 +122,7 @@ export default async function handler(req, res) {
       const clearState = 'sx_oauth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
       try {
         if (!hasGoogle()) return redirect(res, '/?auth=google-pending', [clearState]);
-        if (!hasBlob()) return redirect(res, '/?auth=error&reason=database', [clearState]);
+        if (!hasStorage()) return redirect(res, '/?auth=error&reason=database', [clearState]);
         const q = req.query || {};
         if (q.error) return redirect(res, '/?auth=error&reason=google-denied', [clearState]);
         const cookieMatch = (req.headers.cookie || '').match(/sx_oauth=([^;]+)/);
@@ -156,7 +155,7 @@ export default async function handler(req, res) {
     if (action === 'get-settings') {
       return json(res, 200, { settings: await loadSettings(), adminConfigured: !!adminEmail() });
     }
-    if (!hasBlob()) return json(res, 503, { error: 'Database not configured: connect a Vercel Blob store (BLOB_READ_WRITE_TOKEN).' });
+    if (!hasStorage()) return json(res, 503, { error: 'Database not configured.' });
 
     if (req.method === 'GET' && action === 'me') {
       const email = sessionEmail(req); if (!email) return json(res, 401, { error: 'Not logged in' });
@@ -331,7 +330,7 @@ export default async function handler(req, res) {
         const buf = Buffer.from(data, 'base64');
         if (buf.length > 3.5 * 1024 * 1024) return json(res, 413, { error: 'File too large for this version (max 3.5 MB).' });
         pathname = `files/${uid(email)}/${Date.now()}-${name}`;
-        await put(pathname, buf, { access: 'private', contentType: mime || 'application/octet-stream', addRandomSuffix: false });
+        await saveFileData(pathname, buf, mime);
         size = buf.length;
       }
       u.files = [{
@@ -359,8 +358,8 @@ export default async function handler(req, res) {
       if (!f.pathname) {
         return json(res, 200, { name: f.name, mime: f.mime || 'text/plain', dataBase64: Buffer.from(f.textContent || '', 'utf8').toString('base64') });
       }
-      const r = await get(f.pathname, { access: 'private' });
-      const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
+      const buf = await loadFileData(f.pathname);
+      if (!buf) return json(res, 404, { error: 'File data not found. Please re-upload this note.' });
       return json(res, 200, { name: f.name, mime: f.mime, dataBase64: buf.toString('base64') });
     }
 
@@ -421,7 +420,7 @@ export default async function handler(req, res) {
         adminConfigured: true, isAdmin: true, ...base,
         users: users.count, usersCapped: users.capped,
         referralCodes: refs.count, filesApprox: files.count, filesCapped: files.capped,
-        note: 'Counts come from Blob listing (capped at 1000 per prefix).',
+        note: 'Counts come from the storage record index.',
       });
     }
     if (action === 'set-toggle') {
