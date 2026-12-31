@@ -1,5 +1,5 @@
 // SYLLABIXAI service worker: offline shell, API always network.
-const CACHE = 'syllabixai-v10';
+const CACHE = 'syllabixai-v11';
 const SHELL = ['/', '/index.html','/app1.js','/app2.js','/app3.js','/app4.js', '/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
 
 self.addEventListener('install', (event) => {
