@@ -34,5 +34,43 @@
   ],
   "regions": [
     "bom1"
+  ],
+  "rewrites": [
+    {
+      "source": "/vtu-question-papers",
+      "destination": "/vtu-question-papers.html"
+    },
+    {
+      "source": "/pyq-analysis",
+      "destination": "/pyq-analysis.html"
+    },
+    {
+      "source": "/class-10-study",
+      "destination": "/class-10-study.html"
+    },
+    {
+      "source": "/class-12-study",
+      "destination": "/class-12-study.html"
+    },
+    {
+      "source": "/jee-neet-kcet-mock-tests",
+      "destination": "/jee-neet-kcet-mock-tests.html"
+    },
+    {
+      "source": "/notes-ai",
+      "destination": "/notes-ai.html"
+    },
+    {
+      "source": "/syllbot",
+      "destination": "/syllbot.html"
+    },
+    {
+      "source": "/ultra-drill-mode",
+      "destination": "/ultra-drill-mode.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    }
   ]
 }

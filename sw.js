@@ -1,5 +1,5 @@
 // SYLLABIXAI service worker: offline shell, API always network.
-const CACHE = 'syllabixai-v11';
+const CACHE = 'syllabixai-v12';
 const SHELL = ['/', '/index.html','/app1.js','/app2.js','/app3.js','/app4.js', '/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
       fetch(event.request)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('/index.html', copy)).catch(() => {});
+          if (url.pathname === '/' || url.pathname === '/index.html') { caches.open(CACHE).then((cache) => cache.put('/index.html', copy)).catch(() => {}); }
           return res;
         })
         .catch(() => caches.match('/index.html').then((r) => r || caches.match('/')))
