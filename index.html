@@ -502,6 +502,37 @@ main{padding:24px var(--gutter) 56px}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  html{scroll-behavior:auto}
 }
+
+/* ===== Expert-review dashboard fixes ===== */
+.subj-tile{background:#FFFDF7!important;color:var(--ink);border:1.5px solid var(--line);box-shadow:0 4px 12px rgba(121,11,19,.06)}
+.subj-tile .subj-ic{color:#FFF0DC}
+.tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+.tools-grid>*{min-width:0}
+@media(max-width:900px){.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.tools-grid{grid-template-columns:1fr;gap:14px}}
+.track-tag{display:inline-block;background:#FFF3E0;color:var(--b);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;margin:3px 5px 3px 0}
+.weak-subhead{font-size:13px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 8px}
+.weak-subhead:first-of-type{margin-top:4px}
+.weak-chips{display:flex;flex-wrap:wrap;gap:8px}
+.weak-chip{display:inline-flex;flex-direction:column;gap:2px;background:#FFFDF7;border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;max-width:100%}
+.weak-chip b{color:var(--b);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.weak-chip small{color:var(--mut);font-weight:700;font-size:12px}
+.weak-chip .weak-pri{align-self:flex-start;background:#FFF3D6;color:var(--warn);border:1px solid #E3C37A;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900}
+.weak-more{margin-top:12px}
+.weak-extra{display:none}
+.weak-extra.on{display:flex}
+@media(min-width:721px){
+ nav{overflow:visible}
+ .nav-desktop{display:flex;width:100%;align-items:center;gap:8px;overflow:visible}
+ .nav-core{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+ .nav-core::-webkit-scrollbar{display:none}
+ .nav-overflow{position:relative;flex:0 0 auto;margin-left:auto}
+ .nav-menu{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:190px;background:#FFFDF7;border:1.5px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 18px 40px rgba(77,5,12,.28);flex-direction:column;gap:4px}
+ .nav-menu.on{display:flex}
+ .nav-menu button{width:100%;text-align:left;background:transparent;box-shadow:none;border:0;border-radius:11px;padding:10px 12px}
+ .nav-menu button:hover{background:#FFF0DC;transform:none;box-shadow:none}
+ .nav-menu button.on{background:linear-gradient(120deg,#790B13,#a31621);color:var(--c)}
+}
 </style></head><body>
 <header><div class="logo" onclick="show('home')">SYLLABIX<span>AI</span></div><div id="who">Loading…</div></header>
 <nav id="nav" aria-label="Sections"></nav>
@@ -518,7 +549,7 @@ main{padding:24px var(--gutter) 56px}
 <a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="https://t.me/share/url?url=https%3A%2F%2Fsyllabixai.vercel.app%2F&text=SYLLABIXAI%20%E2%80%94%20One%20syllabus.%20One%20plan.%20No%20last-night%20panic.">Telegram</a>
 <a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=SYLLABIXAI%20%E2%80%94%20papers%20with%20answers%2C%20PYQ%2C%20notes%20AI%20%26%20Drill%20Mode%20for%20students&url=https%3A%2F%2Fsyllabixai.vercel.app%2F">X</a>
 <a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fsyllabixai.vercel.app%2F">LinkedIn</a>
-<button class="btn small ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://syllabixai.vercel.app/').then(()=>{this.textContent='Link copied ✓'})">Copy link</button>
+<button class="btn small" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://syllabixai.vercel.app/').then(()=>{this.textContent='Link copied ✓'})">Copy link</button>
 </div></div>
 <noscript><section style="max-width:760px;margin:18px auto;text-align:left">
 <h1>SYLLABIXAI — One syllabus. One plan. No last-night panic.</h1>

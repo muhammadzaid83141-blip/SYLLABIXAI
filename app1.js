@@ -248,8 +248,18 @@ function navIcon(id){
   }[id]||'';
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 }
+const CORE_TABS=TABS.filter(([id])=>!['profile','about','admin','legal'].includes(id));
+const ACCOUNT_TABS=TABS.filter(([id])=>['profile','about','admin','legal'].includes(id));
+function toggleAccountMenu(ev){
+  if(ev)ev.stopPropagation();
+  const m=document.getElementById('accountMenu');if(m)m.classList.toggle('on');
+}
+function closeAccountMenu(){const m=document.getElementById('accountMenu');if(m)m.classList.remove('on')}
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.nav-overflow'))closeAccountMenu()});
 function renderNav(){
-  const desktop='<div class="nav-desktop">'+TABS.map(([id,t])=>'<button class="'+(TAB===id?'on':'')+'" onclick="show(\''+id+'\')">'+t+'</button>').join('')+'</div>';
+  const desktop='<div class="nav-desktop"><div class="nav-core">'+CORE_TABS.map(([id,t])=>'<button class="'+(TAB===id?'on':'')+'" onclick="show(\''+id+'\')">'+t+'</button>').join('')+'</div>'
+    +'<div class="nav-overflow"><button class="'+(ACCOUNT_TABS.some(([id])=>id===TAB)?'on':'')+'" aria-haspopup="menu" onclick="toggleAccountMenu(event)">Account ▾</button>'
+    +'<div class="nav-menu" id="accountMenu" role="menu">'+ACCOUNT_TABS.map(([id,t])=>'<button role="menuitem" class="'+(TAB===id?'on':'')+'" onclick="show(\''+id+'\')">'+t+'</button>').join('')+'</div></div></div>';
   const mobile='<div class="nav-mobile">'+MOBILE_TABS.map(([id,t])=>'<button class="'+(TAB===id?'on':'')+'" aria-label="'+t+'" onclick="show(\''+id+'\')">'+navIcon(id)+'<span>'+t+'</span></button>').join('')
     +'<button id="moreTabBtn" class="'+(MORE_TABS.includes(TAB)?'on':'')+'" aria-label="More sections" aria-haspopup="dialog" onclick="toggleMore()">'+navIcon('more')+'<span>More</span></button></div>';
   $('nav').innerHTML=desktop+mobile;
@@ -270,7 +280,7 @@ function closeMore(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
 function show(id,arg){
-  closeMore();
+  closeMore();closeAccountMenu();
   TAB=id;if(id==='legal'&&arg)LEGAL=arg;
   if(id!=='drill'&&document.body.classList.contains('drill'))exitDrill(true);
   renderNav();
@@ -362,7 +372,7 @@ function vHome(el){
   +'<h1>one syllabus.<br>one plan.<br><span class="hero-under">no panic.</span></h1>'
   +'<div class="geo-row" aria-hidden="true"><span class="geo-semi purple"></span><span class="geo-semi green flip"></span><span class="geo-pill"></span><span class="geo-tri orange"></span><span class="geo-tri blue flip"></span></div>'
   +'<p class="hero-lead">Class 10 &amp; 12 (any board), JEE, NEET, KCET and VTU engineering. Only your syllabus — SYLLBOT chatbot, papers with detailed answers, PYQ analysis, notes AI, real mock interface, study kit, planner and ULTRA DRILL MODE.</p>'
-  +'<div class="hero-cta"><button class="btn magnetic syllbot-hero" onclick="show(\'syllbot\')">'+syllbotIcon(26)+'<span class="syllbot-txt"><span>Ask SYLLBOT</span><small>Chatbot — answers from your notes + outside notes</small></span></button></div>'
+  +'<div class="hero-cta"><button class="btn magnetic syllbot-hero" onclick="show(\'syllbot\')">'+syllbotIcon(26)+'<span class="syllbot-txt"><span>Ask SYLLBOT</span><small>Ask questions, get quiz help, and look up formulas</small></span></button></div>'
   +'<div class="chips"><span class="chip">Class 10/12</span><span class="chip">JEE</span><span class="chip">NEET</span><span class="chip">KCET</span><span class="chip">VTU</span><span class="chip solid">ULTRA DRILL</span></div></div>'
   +'<div class="grid"><div class="card"><h3>'+(USER?'Your onboarding':'Login / Register + onboarding')+'</h3>'
   +(USER?'<p class="mut">Logged in as <b>'+esc(USER.email)+'</b>. Update anything below and save — your syllabus updates everywhere.</p>'
@@ -527,6 +537,45 @@ function weakTopics(){
   (USER.mocks||[]).forEach(m=>{(m.topics||[]).forEach(t=>{if(t&&t.correct===false)counts[t.topic||t.subject||'General']=(counts[t.topic||t.subject||'General']||0)+1})});
   return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
 }
+
+function weakChipHtml(name,code,priority,detail){
+  return '<span class="weak-chip"><b>'+esc(name)+'</b>'
+    +(code?'<small>Code: '+esc(code)+'</small>':'')
+    +'<span class="weak-pri">'+esc(priority)+'</span>'
+    +(detail?'<small>'+esc(detail)+'</small>':'')+'</span>';
+}
+function subjectCodeOf(name){
+  const m=String(name||'').match(/\(([^)]+)\)/);
+  return m?m[1]:'';
+}
+function weakTopicsHtml(wt,declared){
+  const mockChips=(wt||[]).map(([t,c])=>weakChipHtml(t,subjectCodeOf(t),c>=3?'High priority':(c===2?'Medium priority':'Review'),'Missed '+c+' time'+(c>1?'s':'')+' in mocks'));
+  const declaredChips=(declared||[]).map(w=>weakChipHtml(w,subjectCodeOf(w),'Review',''));
+  if(!mockChips.length&&!declaredChips.length)
+    return '<p class="mut">No mock data yet. Finish a mock and weak topics appear here.</p>';
+  const cap=6;let used=0;let h='';
+  const section=(title,chips)=>{
+    if(!chips.length)return'';
+    const visible=chips.slice(0,Math.max(0,cap-used));
+    const extra=chips.slice(visible.length);
+    used+=visible.length;
+    return '<div class="weak-subhead">'+title+'</div>'
+      +'<div class="weak-chips">'+visible.join('')+'</div>'
+      +(extra.length?'<div class="weak-chips weak-extra" data-weak-extra>'+extra.join('')+'</div>':'');
+  };
+  h+=section('From your mocks',mockChips);
+  h+=section('Self-reported weak topics',declaredChips);
+  if(mockChips.length+declaredChips.length>cap)
+    h+='<button type="button" class="btn ghost small weak-more" onclick="toggleWeakMore(this)">View more</button>';
+  return h;
+}
+function toggleWeakMore(btn){
+  const card=btn.closest('.card');if(!card)return;
+  const extras=card.querySelectorAll('[data-weak-extra]');
+  const open=[...extras].some(e=>e.classList.contains('on'));
+  extras.forEach(e=>e.classList.toggle('on',!open));
+  btn.textContent=open?'View more':'View less';
+}
 function vDash(el){
   if(needLogin(el))return;
   const p=profile(),st=state(),subs=subjects();
@@ -538,37 +587,35 @@ function vDash(el){
     {t:'1 timed mock section',done:false},
     {t:'Study target: '+(p.dailyHours||3)+' hours today',done:false}];
   const sk=streakInfo();const wt=weakTopics();
-  const cards=[['syllbot','SYLLBOT','Chatbot — notes + outside-notes answers'],['papers','Papers','Fetch exact + generate, PDF with answers'],['pyq','PYQ','Pattern analysis + expected topics'],['notes','Notes','Upload, OCR, Ask AI, flashcards'],['mock','Mock','Real exam interface'],['kit','Study Kit','One-shot packs, formulas, SGPA'],['plan','Plan','Syllabus tracker + timetable'],['doubt','Doubt','Photo / voice / typed doubt solver'],['drill','ULTRA DRILL','Hold 10s — black + cream revision']];
+  const cards=[['syllbot','SYLLBOT','Ask questions from your notes or beyond'],['papers','Papers','Past exam papers and generated practice sets with solutions'],['pyq','Previous Year Questions','PYQ pattern analysis + expected topics'],['notes','Notes','Upload, OCR, Ask AI, flashcards'],['mock','Mock','Real exam interface'],['kit','Study Kit','One-shot packs, formulas, SGPA'],['plan','Plan','Syllabus tracker + timetable'],['doubt','Doubt','Photo / voice / typed doubt solver'],['drill','ULTRA DRILL','Quick 10-second rapid flash revision']];
   const planDone=planItems.filter(i=>i.done).length, planPct=planItems.length?Math.round(planDone/planItems.length*100):0;
   const ringC=2*Math.PI*34;
   el.innerHTML='<div class="dash-hero"><div><p class="dash-hi">Hi'+(p.name?', '+esc(p.name):'')+' — ready to study?</p>'
   +'<h2 style="color:var(--c);margin:2px 0 6px">'+esc(p.track||'Your syllabus')+(p.branch?' • '+esc(p.branch):'')+(p.semester?' • Sem '+esc(p.semester):'')+(p.cycle?' • '+esc(p.cycle)+' cycle':'')+'</h2>'
   +'<p class="dash-sub">Small daily wins. Streak: <b>'+sk.streak+' day'+(sk.streak===1?'':'s')+'</b></p>'
-  +'<button class="btn magnetic syllbot-hero" style="margin-top:16px" onclick="show(\'syllbot\')">'+syllbotIcon(28)+'<span class="syllbot-txt"><span>Ask SYLLBOT</span><small>Notes + outside-notes answers, quiz, formulas</small></span></button>'
-  +'<div class="geo-row small" aria-hidden="true"><span class="geo-dot orange"></span><span class="geo-x cream">×</span><span class="geo-dot green"></span><span class="geo-tri blue"></span></div></div>'
+  +'<button class="btn magnetic syllbot-hero" style="margin-top:16px" onclick="show(\'syllbot\')">'+syllbotIcon(28)+'<span class="syllbot-txt"><span>Ask SYLLBOT</span><small>Ask questions, get quiz help, and look up formulas</small></span></button>'
+  +'</div>'
   +'<div class="ring-wrap" title="Today plan progress"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="34" fill="none" stroke="rgba(255,240,220,.3)" stroke-width="10"/>'
   +'<circle cx="46" cy="46" r="34" fill="none" stroke="#FFF0DC" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+(ringC*(1-planPct/100))+'" transform="rotate(-90 46 46)"/></svg>'
   +'<div class="ring-txt"><b>'+planPct+'%</b><small>today</small></div></div></div>'
   +(p.track==='VTU'&&(+p.semester||1)<=2&&!p.cycle?cyclePickerHtml():'')
   +'<div class="grid">'
   +'<div class="card"><h3>Your track</h3><div class="big">'+esc(p.track||'Set track')+'</div>'
-  +'<p><span class="tag">'+esc(p.track||'No track')+'</span>'+(p.branch?'<span class="tag light">'+esc(p.branch)+' Sem '+esc(p.semester)+'</span>':'')+(p.cycle?'<span class="tag light">'+esc(p.cycle)+' cycle</span>':'')+(p.board?'<span class="tag light">'+esc(p.board)+'</span>':'')+'</p></div>'
+  +'<p><span class="track-tag">'+esc(p.track||'No track')+'</span>'+(p.branch?'<span class="track-tag">'+esc(p.branch)+' Sem '+esc(p.semester)+'</span>':'')+(p.cycle?'<span class="track-tag">'+esc(p.cycle)+' cycle</span>':'')+(p.board?'<span class="track-tag">'+esc(p.board)+'</span>':'')+'</p></div>'
   +'<div class="card"><h3>Streak</h3><div class="big">'+sk.streak+' day'+(sk.streak===1?'':'s')+'</div>'
   +'<ul class="pts"><li>'+(sk.activeToday?'Active today — streak safe.':'Tick one plan item today to keep the streak.')+'</li>'
-  +'<li>Streak freeze: '+(sk.freeze?'ON (saved)':'OFF — set it in Profile')+'</li></ul></div>'
-  +'<div class="card"><h3>Weak topics (from your mocks)</h3>'
-  +(wt.length?'<ul class="pts">'+wt.map(([t,c])=>'<li><b>'+esc(t)+'</b> — missed '+c+' time'+(c>1?'s':'')+'</li>').join('')+'</ul>'
-    :'<ul class="pts"><li>No mock data yet. Finish a mock and weak topics appear here.</li>'+((p.weak||[]).map(w=>'<li>Declared weak: <b>'+esc(w)+'</b></li>').join(''))+'</ul>')
+  +'<li>'+(sk.freeze?'Streak freeze is on. You can turn it off in your Profile.':'Streak freeze is off. Turn it on in your Profile.')+'</li></ul></div>'
+  +'<div class="card"><h3>Weak topics</h3>'+weakTopicsHtml(wt,p.weak||[])
   +'</div></div>'
-  +'<div class="card"><h3>Today\'s plan — tick as you finish (saved)</h3><div id="planList">'
+  +'<div class="card"><h3>Today\'s plan</h3><p class="mut small-t">Tick each task as you finish — your progress is saved.</p><div id="planList">'
   +planItems.map((it,i)=>'<label class="tick'+(it.done?' done':'')+'"><input type="checkbox" '+(it.done?'checked':'')+' onchange="tickPlan('+i+',this.checked)"><span>'+esc(it.t)+'</span></label>').join('')
   +'</div><div class="row"><input id="planAdd" placeholder="Add your own task for today"><button class="btn" onclick="addPlanItem()">Add task</button></div></div>'
   +'<div class="card"><h3>Your syllabus subjects</h3>'
-  +(subs.length?'<div class="subj-grid">'+subs.map((s,i)=>'<div class="subj-tile tone'+(i%6)+'"><span class="subj-ic">'+esc(s.replace(/^[^A-Za-z]*/,'').charAt(0)||'S')+'</span><span>'+esc(s)+'</span></div>').join('')+'</div>'
+  +(subs.length?'<div class="subj-grid">'+subs.map((s,i)=>'<div class="subj-tile"><span class="subj-ic tone'+(i%6)+'">'+esc(s.replace(/^[^A-Za-z]*/,'').charAt(0)||'S')+'</span><span>'+esc(s)+'</span></div>').join('')+'</div>'
     :'<p class="mut">No subjects yet — finish onboarding / pick your cycle. No generic subjects are shown.</p>')
   +(p.track==='VTU'&&(+p.semester||1)>=3?'<p class="mut small-t">VTU 2022 scheme, best-effort subject names — verify with the official VTU scheme. Add your own subjects in Profile.</p>':'')
   +'</div>'
-  + '<div class="grid2">'+cards.map(([id,t,d],i)=>'<div class="card sec-card" onclick="show(\''+id+'\')"><span class="sec-ic tone'+(i%6)+'">'+esc(t.charAt(0))+'</span><div><h3>'+t+'</h3><p class="mut">'+d+'</p></div></div>').join('')+'</div>';
+  + '<div class="tools-grid">'+cards.map(([id,t,d],i)=>'<div class="card sec-card" onclick="show(\''+id+'\')"><span class="sec-ic tone'+(i%6)+'">'+esc(t.charAt(0))+'</span><div><h3>'+t+'</h3><p class="mut">'+d+'</p></div></div>').join('')+'</div>';
   window._planItems=planItems;window._planKey=planKey;
 }
 async function tickPlan(i,done){
