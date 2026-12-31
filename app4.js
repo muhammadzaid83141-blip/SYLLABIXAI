@@ -249,8 +249,8 @@ async function downloadOfflinePack(){
     +u.topics.map(t=>'<li>'+(t.done?'✓ ':'○ ')+esc(t.t)+'</li>').join('')+'</ul>').join('')
     :'<p>No tracker units saved for this subject yet.</p>';
   const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-  +'<title>'+esc(subject)+' — SYLLABIXAI Offline Pack</title><style>body{font-family:system-ui,sans-serif;background:#FFF0DC;color:#2b0a0d;max-width:820px;margin:auto;padding:22px;line-height:1.6}'
-  +'h1,h2,h3{color:#790B13}.card{background:#fff8ec;border:1px solid #e8d5bd;border-radius:16px;padding:18px;margin:14px 0}li{margin:5px 0}.tag{background:#790B13;color:#FFF0DC;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}</style></head><body>'
+  +'<title>'+esc(subject)+' — SYLLABIXAI Offline Pack</title><style>body{font-family:system-ui,sans-serif;background:#FFFFFF;color:#0A0A0A;max-width:820px;margin:auto;padding:22px;line-height:1.6}'
+  +'h1,h2,h3{color:#0A0A0A}.card{background:#FAFAF7;border:1px solid #E4E4E7;border-radius:16px;padding:18px;margin:14px 0}li{margin:5px 0}.tag{background:#0A0A0A;color:#FFFFFF;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}</style></head><body>'
   +'<h1>'+esc(subject)+'</h1><p><span class="tag">SYLLABIXAI Offline Pack</span> Generated '+new Date().toLocaleDateString()+' • syllabixai.vercel.app</p>'
   +(aiNote?'<div class="card"><b>Note:</b> '+esc(aiNote)+'</div>':'')
   +'<div class="card"><h2>Syllabus units</h2>'+unitsHtml+'</div>'
@@ -295,10 +295,10 @@ function vShare(el){
 function drawProgressCard(){
   const c=$('shareCanvas');if(!c)return;
   const x=c.getContext&&c.getContext('2d');if(!x){toast('Progress card is not supported on this browser.');return}const sk=streakInfo();
-  x.fillStyle='#790B13';x.fillRect(0,0,1080,1080);
-  x.fillStyle='#FFF0DC';x.beginPath();x.arc(920,150,190,0,7);x.fill();
-  x.fillStyle='#790B13';x.beginPath();x.arc(920,150,120,0,7);x.fill();
-  x.fillStyle='#FFF0DC';x.font='900 74px system-ui,sans-serif';x.fillText('SYLLABIXAI',80,150);
+  x.fillStyle='#0A0A0A';x.fillRect(0,0,1080,1080);
+  x.fillStyle='#FFFFFF';x.beginPath();x.arc(920,150,190,0,7);x.fill();
+  x.fillStyle='#0A0A0A';x.beginPath();x.arc(920,150,120,0,7);x.fill();
+  x.fillStyle='#FFFFFF';x.font='900 74px system-ui,sans-serif';x.fillText('SYLLABIXAI',80,150);
   x.font='700 38px system-ui,sans-serif';x.fillText('One syllabus. One plan.',80,215);
   x.fillText('No last-night panic.',80,268);
   const showName=$('shareName')&&$('shareName').checked&&profile().name;
@@ -306,8 +306,8 @@ function drawProgressCard(){
   const stats=[[sk.streak+' day'+(sk.streak===1?'':'s'),'study streak'],[trackerPct()+'%','syllabus done'],[bestMockPct()+'%','best mock score']];
   stats.forEach(([v,l],i)=>{
     const y=440+i*165;
-    x.fillStyle='rgba(255,240,220,.14)';x.beginPath();if(x.roundRect)x.roundRect(80,y-78,920,138,28);else x.rect(80,y-78,920,138);x.fill();
-    x.fillStyle='#FFF0DC';x.font='900 72px system-ui,sans-serif';x.fillText(v,120,y+18);
+    x.fillStyle='rgba(255,255,255,.14)';x.beginPath();if(x.roundRect)x.roundRect(80,y-78,920,138,28);else x.rect(80,y-78,920,138);x.fill();
+    x.fillStyle='#FFFFFF';x.font='900 72px system-ui,sans-serif';x.fillText(v,120,y+18);
     x.font='700 36px system-ui,sans-serif';x.fillText(l,560,y+12);
   });
   x.font='800 40px system-ui,sans-serif';x.fillText('syllabixai.vercel.app',80,1000);

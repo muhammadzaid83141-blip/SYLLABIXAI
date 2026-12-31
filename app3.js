@@ -6,8 +6,8 @@ function syllbotIcon(size){
   +'<line x1="24" y1="4" x2="24" y2="12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'
   +'<circle cx="24" cy="4" r="3.4" fill="currentColor"/>'
   +'<rect x="7" y="12" width="34" height="27" rx="9" fill="currentColor"/>'
-  +'<circle cx="17.5" cy="24" r="3.6" fill="#FFF0DC"/><circle cx="30.5" cy="24" r="3.6" fill="#FFF0DC"/>'
-  +'<path d="M17 32.5c2.2 2 4.6 3 7 3s4.8-1 7-3" stroke="#FFF0DC" stroke-width="3" stroke-linecap="round" fill="none"/>'
+  +'<circle cx="17.5" cy="24" r="3.6" fill="#FFFFFF"/><circle cx="30.5" cy="24" r="3.6" fill="#FFFFFF"/>'
+  +'<path d="M17 32.5c2.2 2 4.6 3 7 3s4.8-1 7-3" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"/>'
   +'<rect x="3" y="21" width="4" height="9" rx="2" fill="currentColor"/><rect x="41" y="21" width="4" height="9" rx="2" fill="currentColor"/>'
   +'</svg>';
 }

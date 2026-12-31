@@ -435,9 +435,9 @@ function vDrill(el){
       +'<li>Release early = nothing happens. That is the point.</li></ul>'
       +'<button id="drillBtn" class="magnetic">HOLD 10 SECONDS — ULTRA DRILL</button>'
       +'<div class="ringwrap"><svg width="130" height="130" viewBox="0 0 130 130" aria-hidden="true">'
-      +'<circle cx="65" cy="65" r="56" fill="none" stroke="#e8d5bd" stroke-width="11"/>'
-      +'<circle id="drillRing" cx="65" cy="65" r="56" fill="none" stroke="#790B13" stroke-width="11" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 65 65)"/>'
-      +'<text id="drillPct" x="65" y="73" text-anchor="middle" font-size="24" font-weight="900" fill="#790B13">0%</text></svg></div>'
+      +'<circle cx="65" cy="65" r="56" fill="none" stroke="#E4E4E7" stroke-width="11"/>'
+      +'<circle id="drillRing" cx="65" cy="65" r="56" fill="none" stroke="#0A0A0A" stroke-width="11" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 65 65)"/>'
+      +'<text id="drillPct" x="65" y="73" text-anchor="middle" font-size="24" font-weight="900" fill="#0A0A0A">0%</text></svg></div>'
       +'<div id="drillOut"></div>');
   if(!active)bindDrillHold();
 }

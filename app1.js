@@ -188,17 +188,17 @@ function printDoc(title,label,bodyHtml){
   const w=window.open('','_blank');
   if(!w){toast('Popup blocked — allow popups to download PDF.');return}
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+' — SYLLABIXAI</title><style>'
-  +'body{font-family:Georgia,serif;color:#2b0a0d;margin:0;padding:0 34px 40px;line-height:1.6}'
-  +'.head{background:#790B13;color:#FFF0DC;padding:20px 24px;margin:0 -34px 22px;display:flex;justify-content:space-between;align-items:center}'
-  +'.logo{font-family:system-ui;font-weight:900;letter-spacing:.06em;font-size:22px}.logo span{background:#FFF0DC;color:#790B13;border-radius:8px;padding:2px 7px;margin-left:4px}'
-  +'h1{font-size:24px;margin:0 0 4px}h3{color:#790B13;margin:18px 0 6px}ul,ol{padding-left:22px}li{margin:6px 0}'
-  +'.label{display:inline-block;background:#FFF0DC;border:1.5px solid #790B13;color:#790B13;border-radius:999px;padding:3px 12px;font-family:system-ui;font-weight:700;font-size:12px}'
-  +'.q{margin:16px 0;padding-bottom:12px;border-bottom:1px dashed #e8d5bd}.ans{background:#fff8ec;border-left:4px solid #790B13;padding:10px 14px;margin-top:8px}'
-  +'.foot{margin-top:30px;color:#7a5a52;font-size:12px;font-family:system-ui;text-align:center}'
+  +'body{font-family:Georgia,serif;color:#0A0A0A;margin:0;padding:0 34px 40px;line-height:1.6}'
+  +'.head{background:#0A0A0A;color:#FFFFFF;padding:20px 24px;margin:0 -34px 22px;display:flex;justify-content:space-between;align-items:center}'
+  +'.logo{font-family:system-ui;font-weight:900;letter-spacing:.06em;font-size:22px}.logo span{background:#FFFFFF;color:#0A0A0A;border-radius:8px;padding:2px 7px;margin-left:4px}'
+  +'h1{font-size:24px;margin:0 0 4px}h3{color:#0A0A0A;margin:18px 0 6px}ul,ol{padding-left:22px}li{margin:6px 0}'
+  +'.label{display:inline-block;background:#FFFFFF;border:1.5px solid #0A0A0A;color:#0A0A0A;border-radius:999px;padding:3px 12px;font-family:system-ui;font-weight:700;font-size:12px}'
+  +'.q{margin:16px 0;padding-bottom:12px;border-bottom:1px dashed #E4E4E7}.ans{background:#FAFAF7;border-left:4px solid #0A0A0A;padding:10px 14px;margin-top:8px}'
+  +'.foot{margin-top:30px;color:#52525B;font-size:12px;font-family:system-ui;text-align:center}'
   +'@media print{.noprint{display:none}}'
   +'</style></head><body><div class="head"><div class="logo">SYLLABIX<span>AI</span></div><div>One syllabus. One plan.</div></div>'
   +'<h1>'+esc(title)+'</h1><span class="label">'+esc(label)+'</span>'
-  +'<p class="noprint" style="font-family:system-ui"><button onclick="window.print()" style="background:#790B13;color:#FFF0DC;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer">Save as PDF / Print</button></p>'
+  +'<p class="noprint" style="font-family:system-ui"><button onclick="window.print()" style="background:#0A0A0A;color:#FFFFFF;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer">Save as PDF / Print</button></p>'
   +bodyHtml+'<div class="foot">SYLLABIXAI • Generated for your syllabus • Verify important answers with your textbook / teacher</div>'
   +'<script>setTimeout(function(){window.print()},500)<\/script></body></html>');
   w.document.close();
@@ -624,8 +624,8 @@ function vDash(el){
   +'<p class="dash-sub">Small daily wins. Streak: <b>'+sk.streak+' day'+(sk.streak===1?'':'s')+'</b></p>'
   +'<button class="btn magnetic syllbot-hero" style="margin-top:16px" onclick="show(\'syllbot\')">'+syllbotIcon(28)+'<span class="syllbot-txt"><span>Ask SYLLBOT</span><small>Ask questions, get quiz help, and look up formulas</small></span></button>'
   +'</div>'
-  +'<div class="ring-wrap" title="Today plan progress"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="34" fill="none" stroke="rgba(255,240,220,.3)" stroke-width="10"/>'
-  +'<circle cx="46" cy="46" r="34" fill="none" stroke="#FFF0DC" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+(ringC*(1-planPct/100))+'" transform="rotate(-90 46 46)"/></svg>'
+  +'<div class="ring-wrap" title="Today plan progress"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="34" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="10"/>'
+  +'<circle cx="46" cy="46" r="34" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+(ringC*(1-planPct/100))+'" transform="rotate(-90 46 46)"/></svg>'
   +'<div class="ring-txt"><b>'+planPct+'%</b><small>today</small></div></div></div>'
   +(p.track==='VTU'&&(+p.semester||1)<=2&&!p.cycle?cyclePickerHtml():'')
   +(typeof dashboardPriorityHtml==='function'?dashboardPriorityHtml():'')
