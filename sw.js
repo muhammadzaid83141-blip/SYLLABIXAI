@@ -2,7 +2,7 @@
 // users immediately (old cache-first JS trapped stale login code).
 // Cache is only an offline fallback. API always network.
 const CACHE = 'syllabixai-v14';
-const SHELL = ['/', '/index.html','/app1.js?v=13','/app2.js?v=13','/app3.js?v=13','/app4.js?v=13', '/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
+const SHELL = ['/', '/index.html','/app1.js?v=14','/app2.js?v=14','/app3.js?v=14','/app4.js?v=14', '/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
