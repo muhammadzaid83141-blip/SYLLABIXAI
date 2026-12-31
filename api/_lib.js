@@ -396,7 +396,7 @@ export function cleanAI(text) {
   t = t.replace(/\$/g, '');                          // maths delimiters
   t = t.replace(/[{}]/g, '');                        // leftover braces
   t = t.replace(/\\(?=[\s.,;:)\]])/g, '');          // stray backslashes
-  t = t.replace(/\b(sin|cos|tan|log|ln|lim)\s*(?=[θπa-zA-Z(])/g, '$1 '); // sinθ -> sin θ
+  t = t.replace(/\b(sin|cos|tan|log|ln|lim)\s*(?=[θπ(])/g, '$1 '); // sinθ -> sin θ (never split sine/cosine/limit)
   t = t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
   return t.trim();
 }

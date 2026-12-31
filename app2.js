@@ -781,10 +781,28 @@ function enhance(root){
     history.replaceState(null,'',location.pathname);
   }else if(_auth){
     show('home');
-    toast(_auth==='google-pending'?'Google login setup pending — keys not added yet. Use email login.':'Google login did not complete. Try again or use email login.');
+    const reasons={'google-denied':'Google login was cancelled. Tap Continue with Google again, or use email login.',
+      'state':'Google login expired before finishing. Tap Continue with Google and complete it in one go.',
+      'google-token':'Google could not verify the login. Try Continue with Google again.',
+      'google-email':'Google did not share a verified email. Use email + password login instead.',
+      'database':'Login database is busy. Please try again in a minute.',
+      'google-failed':'Google login failed. Try again, or use email + password login.'};
+    const m=_auth==='google-pending'?'Google login setup pending — keys not added yet. Use email login.':(reasons[_q.get('reason')]||'Google login did not complete. Try again or use email login.');
+    toast(m);
+    const lm=document.getElementById('loginMsg');if(lm){lm.className='msg err';lm.textContent=m}
     history.replaceState(null,'',location.pathname);
   }else show(_tab&&['syllbot','drill','dash','notes','mock','papers','about'].includes(_tab)?_tab:(USER?(profile().track?'dash':'home'):'home'));
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('/sw.js').catch(()=>{/* SW file may land with backend build */});
+    // Force-update: check for a new SW on every load and reload once when it
+    // takes control, so nobody stays trapped on stale cached login code.
+    let swReloaded=false;
+    const hadController=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(!hadController||swReloaded||sessionStorage.getItem('sx-sw-reloaded'))return;
+      swReloaded=true;sessionStorage.setItem('sx-sw-reloaded','1');location.reload();
+    });
+    navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'})
+      .then(reg=>{reg.update().catch(()=>{})})
+      .catch(()=>{});
   }
 })();

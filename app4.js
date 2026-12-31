@@ -294,7 +294,7 @@ function vShare(el){
 }
 function drawProgressCard(){
   const c=$('shareCanvas');if(!c)return;
-  const x=c.getContext('2d'),sk=streakInfo();
+  const x=c.getContext&&c.getContext('2d');if(!x){toast('Progress card is not supported on this browser.');return}const sk=streakInfo();
   x.fillStyle='#790B13';x.fillRect(0,0,1080,1080);
   x.fillStyle='#FFF0DC';x.beginPath();x.arc(920,150,190,0,7);x.fill();
   x.fillStyle='#790B13';x.beginPath();x.arc(920,150,120,0,7);x.fill();
@@ -306,7 +306,7 @@ function drawProgressCard(){
   const stats=[[sk.streak+' day'+(sk.streak===1?'':'s'),'study streak'],[trackerPct()+'%','syllabus done'],[bestMockPct()+'%','best mock score']];
   stats.forEach(([v,l],i)=>{
     const y=440+i*165;
-    x.fillStyle='rgba(255,240,220,.14)';x.beginPath();x.roundRect(80,y-78,920,138,28);x.fill();
+    x.fillStyle='rgba(255,240,220,.14)';x.beginPath();if(x.roundRect)x.roundRect(80,y-78,920,138,28);else x.rect(80,y-78,920,138);x.fill();
     x.fillStyle='#FFF0DC';x.font='900 72px system-ui,sans-serif';x.fillText(v,120,y+18);
     x.font='700 36px system-ui,sans-serif';x.fillText(l,560,y+12);
   });

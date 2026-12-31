@@ -127,8 +127,15 @@ async function api(action,body){
       const timer=ctl?setTimeout(()=>ctl.abort(),timeoutMs):null;
       const r=await fetch('/api/app?action='+encodeURIComponent(action),{method:isGet?'GET':'POST',headers:{'content-type':'application/json'},body:isGet?undefined:JSON.stringify(body),signal:ctl?ctl.signal:undefined});
       if(timer)clearTimeout(timer);
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(d.error||('Request failed ('+r.status+'). If this feature is not live yet, it will say so here — nothing was faked.'));
+      const d=await r.json().catch(()=>null);
+      if(!d)throw new Error('Server sent an unreadable reply ('+r.status+'). Please tap again in a minute.');
+      if(!r.ok){
+        if(r.status===401&&USER&&action!=='login'&&action!=='me'){
+          USER=null;cacheUserSnapshot();renderNav();show('home');
+          throw new Error('Session expired. Please login again — your saved work is safe.');
+        }
+        throw new Error(d.error||('Request failed ('+r.status+'). Please tap again.'));
+      }
       if(d.user){USER=d.user;cacheUserSnapshot()}
       return d;
     }catch(e){
@@ -378,8 +385,8 @@ function vHome(el){
   +(USER?'<p class="mut">Logged in as <b>'+esc(USER.email)+'</b>. Update anything below and save — your syllabus updates everywhere.</p>'
     :'<button class="btn google-btn magnetic" id="googleBtn" onclick="googleLogin()">'+googleIcon()+'<span>Continue with Google</span></button>'
     +'<div class="auth-divider"><span>or with email</span></div>')
-  +'<label>Email</label><input id="email" type="email" placeholder="you@example.com" value="'+esc(USER?USER.email:'')+'"'+(USER?' disabled':'')+'>'
-  +(USER?'':'<label>Password</label><input id="pw" type="password" placeholder="Min 6 characters">')
+  +'<label>Email</label><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="'+esc(USER?USER.email:'')+'"'+(USER?' disabled':' onkeydown="authEnter(event)"')+'>'
+  +(USER?'':'<label>Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Min 6 characters" onkeydown="authEnter(event)">')
     /* Email OTP UI hidden until a verified sending domain is ready (backend kept). */
   +'<label>Your name</label><input id="obName" placeholder="Your name" value="'+esc(p.name||'')+'">'
   +'<label>Track</label><select id="obTrack" onchange="obChange()">'+TRACKS.map(t=>'<option'+(OB.track===t?' selected':'')+'>'+t+'</option>').join('')+'</select>'
@@ -398,7 +405,7 @@ function vHome(el){
   +'<p class="mut small-t" id="authStatus">Checking Google / OTP login…</p></div>'
   +'<div><div class="card"><h3>What you get</h3><ul class="pts">'
   +'<li><b>SYLLBOT:</b> chatbot — ask anything, answers from your notes + outside notes, labeled</li>'
-  +'<li><b>Dashboard:</b> countdown, today\'s plan, streak, weak topics</li>'
+  +'<li><b>Dashboard:</b> today\'s plan, Exam Sprint, streak, weak topics</li>'
   +'<li><b>Papers:</b> fetch exact sources + generate paper, Download PDF / with Answers</li>'
   +'<li><b>PYQ:</b> pattern analysis, expected topics (labeled prediction)</li>'
   +'<li><b>Notes:</b> text + PDF/JPG/PNG/WebP/DOC/PPT/TXT upload, OCR, Ask AI, flashcards + MCQ</li>'
@@ -449,14 +456,14 @@ function collectProfile(){
   const domVal=(id,fb)=>{const e=$(id);return e?e.value:fb};
   const cycEl=document.querySelector('input[name=cycle]:checked');
   return Object.assign({},profile(),{
-    name:$('obName').value.trim(),
+    name:($('obName')?$('obName').value:'').trim(),
     track:domVal('obTrack',OB.track),board:domVal('obBoard',OB.board),stream:domVal('obStream',OB.stream),
     branch:domVal('obBranchSel',OB.branch),semester:+domVal('obSem',OB.semester)||1,
     cycle:cycEl?cycEl.value:OB.cycle,
-    exam:$('obExam').value,goals:readChecks('goals'),
-    codingGoals:$('codingNotNow').checked?[]:readChecks('coding'),codingNotNow:$('codingNotNow').checked,
+    exam:domVal('obExam',profile().exam||''),goals:readChecks('goals'),
+    codingGoals:($('codingNotNow')&&$('codingNotNow').checked)?[]:readChecks('coding'),codingNotNow:!!($('codingNotNow')&&$('codingNotNow').checked),
     weak:document.querySelector('#weak')?readChecks('weak'):(profile().weak||[]),
-    dailyHours:+$('obHours').value||3,reminder:$('obReminder').checked});
+    dailyHours:+domVal('obHours',3)||3,reminder:!!($('obReminder')&&$('obReminder').checked)});
 }
 let AUTHCFG=null;
 function googleIcon(){
@@ -494,14 +501,36 @@ async function otpVerify(){
   }catch(e){om.textContent=e.message}
 }
 async function auth(kind){
-  const msg=$('loginMsg');msg.className='msg';msg.textContent='Working…';
+  const msg=$('loginMsg');msg.className='msg';
+  const email=($('email')?$('email').value:'').trim().toLowerCase();
+  const password=$('pw')?$('pw').value:'';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.className='msg err';msg.textContent='Enter a valid email address.';$('email')&&$('email').focus();return}
+  if(password.length<6){msg.className='msg err';msg.textContent='Enter your password (min 6 characters).';$('pw')&&$('pw').focus();return}
+  let prof=null;
+  if(kind==='register'){
+    prof=collectProfile();
+    const problem=onboardingProblem(prof);
+    if(problem){msg.className='msg err';msg.textContent=problem;return}
+  }
+  const btns=[...document.querySelectorAll('#main .btn')].filter(b=>/^(Login|Register)/.test(b.textContent.trim()));
+  btns.forEach(b=>{b.disabled=true;b.dataset.label=b.textContent;b.textContent='Please wait…'});
+  msg.textContent=kind==='register'?'Creating your account…':'Logging in…';
   try{
-    const prof=collectProfile();
-    await api(kind,{email:$('email').value.trim(),password:$('pw').value,profile:prof}); // register saves profile server-side
+    // Login sends email+password only — onboarding fields can never block or overwrite it.
+    await api(kind,kind==='register'?{email,password,profile:prof}:{email,password});
     toast(kind==='register'?'Account created. Welcome!':'Logged in.');
-    show('dash');
-  }catch(e){msg.className='msg err';msg.textContent=e.message}
+    show(profile().track?'dash':'home');
+  }catch(e){
+    msg.className='msg err';
+    msg.textContent=e.message
+      +(/Account exists/.test(e.message)?' Tap Login with the same email + password.':'')
+      +(/No account/.test(e.message)?' Tap Register + save onboarding to create it.':'')
+      +(/Wrong password/.test(e.message)?' If you joined with Google, use Continue with Google above.':'');
+  }finally{
+    btns.forEach(b=>{b.disabled=false;if(b.dataset.label)b.textContent=b.dataset.label});
+  }
 }
+function authEnter(ev){if(ev.key==='Enter'){ev.preventDefault();auth('login')}}
 function onboardingProblem(prof){
   if(!normTrack(prof.track))return'Pick your track first.';
   if(normTrack(prof.track)==='VTU'&&(+prof.semester||1)<=2&&!prof.cycle)

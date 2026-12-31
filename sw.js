@@ -1,6 +1,8 @@
-// SYLLABIXAI service worker: offline shell, API always network.
-const CACHE = 'syllabixai-v12';
-const SHELL = ['/', '/index.html','/app1.js','/app2.js','/app3.js','/app4.js', '/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
+// SYLLABIXAI service worker v13: network-first for HTML/JS so fixes reach
+// users immediately (old cache-first JS trapped stale login code).
+// Cache is only an offline fallback. API always network.
+const CACHE = 'syllabixai-v13';
+const SHELL = ['/', '/index.html','/app1.js?v=13','/app2.js?v=13','/app3.js?v=13','/app4.js?v=13', '/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -20,25 +22,29 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // API: network only, never cached (auth, AI, user data).
   if (url.pathname.startsWith('/api/')) return;
   if (event.request.method !== 'GET') return;
 
-  // Page navigations: network-first, fall back to cached shell offline.
-  if (event.request.mode === 'navigate') {
+  const isCode = event.request.mode === 'navigate'
+    || /\.(?:html|js|css|json)$/.test(url.pathname)
+    || url.pathname === '/';
+  if (isCode) {
+    // Network-first: always fresh code when online, cache only offline.
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const copy = res.clone();
-          if (url.pathname === '/' || url.pathname === '/index.html') { caches.open(CACHE).then((cache) => cache.put('/index.html', copy)).catch(() => {}); }
+          if (res && res.ok && url.origin === self.location.origin) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
           return res;
         })
-        .catch(() => caches.match('/index.html').then((r) => r || caches.match('/')))
+        .catch(() => caches.match(event.request).then((r) => r || caches.match('/index.html')))
     );
     return;
   }
 
-  // Static assets: cache-first, refresh in background.
+  // Images/icons: cache-first, refresh in background.
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const network = fetch(event.request)
