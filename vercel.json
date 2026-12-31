@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/(app1|app2|app3).js",
+      "source": "/(app1|app2|app3|app4).js",
       "headers": [
         {
           "key": "Cache-Control",

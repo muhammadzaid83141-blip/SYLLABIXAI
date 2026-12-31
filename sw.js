@@ -1,6 +1,6 @@
 // SYLLABIXAI service worker: offline shell, API always network.
-const CACHE = 'syllabixai-v9';
-const SHELL = ['/', '/index.html','/app1.js','/app2.js','/app3.js', '/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
+const CACHE = 'syllabixai-v10';
+const SHELL = ['/', '/index.html','/app1.js','/app2.js','/app3.js','/app4.js', '/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -13,7 +13,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== 'syllabixai-offline-packs').map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

@@ -202,6 +202,10 @@ async function submitMock(auto){
   let saveMsg='';
   try{
     await api('save-mock',{score,total:qs.length,subjects:mock.subjects,topics,title:mock.subjects.join(', ')+' mock'});
+    if(typeof captureMistakes==='function')await captureMistakes(qs.map((q,i)=>mock.answers[i]===q.answer?null:{
+      q:q.q,your:mock.answers[i]==null?'Not attempted':q.options[mock.answers[i]],
+      correct:q.options[q.answer],explanation:q.explanation||('Correct option: '+'ABCD'[q.answer]),
+      subject:q.subject,topic:q.topic,source:'mock'})).filter(Boolean);
     await markActive();
   }catch(e){saveMsg='Result shown but NOT saved: '+e.message}
   $('mockArea').innerHTML='<div class="card"><h3>Result'+(auto?' (time up — auto-submitted)':'')+'</h3>'
@@ -209,7 +213,8 @@ async function submitMock(auto){
   +(saveMsg?'<p class="msg err">'+esc(saveMsg)+'</p>':'<p class="mut">Saved to your mock series. Weak topics updated on Dashboard.</p>')
   +'<h4>Topic analysis</h4><ul class="pts">'
   +Object.entries(byTopic).map(([t,v])=>'<li><b>'+esc(t)+'</b> — '+v.right+'/'+v.total+(v.right<v.total?' — revise this':' — strong')+'</li>').join('')+'</ul>'
-  +'<div class="row"><button class="btn" onclick="vMock(document.getElementById(\'main\'));enhance(document.getElementById(\'main\'))">Back to Mock home</button>'
+  +'<div class="row"><button class="btn" onclick="show(\'mistakes\')">Revise mistakes</button>'
+  +'<button class="btn ghost" onclick="vMock(document.getElementById(\'main\'));enhance(document.getElementById(\'main\'))">Back to Mock home</button>'
   +'<button class="btn ghost" onclick="show(\'dash\')">Dashboard</button></div></div>'
   +'<div class="card"><h3>Detailed explanations</h3>'
   +qs.map((q,i)=>{
@@ -516,7 +521,10 @@ function answerDrill(btn,i,j){
     b.disabled=true;
     if(k===correct)b.classList.add('right');else if(k===j)b.classList.add('wrong');
   });
-  if(j===correct){drillScore++;drillStreak++}else drillStreak=0;
+  if(j===correct){drillScore++;drillStreak++}else{drillStreak=0;
+    if(typeof captureMistakes==='function')captureMistakes([{q:q.q||q.question||'',your:opts[j],correct:opts[correct],
+      explanation:q.explanation||('Correct option: '+'ABCD'[correct]),
+      subject:q.subject||(subjects()[0]||'General'),topic:q.topic||'',source:'drill'}]);}
   const st=$('drillScoreTag');if(st){st.textContent='Score '+drillScore;st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}
   const sk=$('drillStreakTag');if(sk)sk.textContent='Streak '+drillStreak;
   $('drillExplain').innerHTML='<div class="out">'+mdPoints(q.explanation||(j===correct?'Correct.':'Correct option: '+'ABCD'[correct]))

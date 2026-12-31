@@ -235,9 +235,9 @@ const voiceBtn=id=> (window.SpeechRecognition||window.webkitSpeechRecognition)
   : '<span class="mut small-t">Voice input: not supported in this browser</span>';
 
 /* ---------- Nav / routing ---------- */
-const TABS=[['home','Home'],['dash','Dashboard'],['syllbot','SYLLBOT'],['papers','Papers'],['pyq','PYQ'],['notes','Notes'],['mock','Mock'],['kit','Study Kit'],['plan','Plan'],['doubt','Doubt'],['drill','DRILL'],['profile','Profile'],['about','About Us'],['admin','Admin'],['legal','Legal']];
+const TABS=[['home','Home'],['dash','Dashboard'],['syllbot','SYLLBOT'],['papers','Papers'],['pyq','PYQ'],['notes','Notes'],['mock','Mock'],['kit','Study Kit'],['plan','Plan'],['sprint','Exam Sprint'],['mistakes','Mistakes'],['offline','Offline Pack'],['share','Share Progress'],['doubt','Doubt'],['drill','DRILL'],['profile','Profile'],['about','About Us'],['admin','Admin'],['legal','Legal']];
 const MOBILE_TABS=[['home','Home'],['dash','Dash'],['syllbot','SYLLBOT'],['papers','Papers']];
-const MORE_TABS=['pyq','notes','mock','kit','plan','doubt','drill','profile','about','admin','legal'];
+const MORE_TABS=['pyq','notes','mock','kit','plan','sprint','mistakes','offline','share','doubt','drill','profile','about','admin','legal'];
 function navIcon(id){
   const p={
     home:'<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/>',
@@ -248,7 +248,7 @@ function navIcon(id){
   }[id]||'';
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 }
-const CORE_TABS=TABS.filter(([id])=>!['profile','about','admin','legal'].includes(id));
+const CORE_TABS=TABS.filter(([id])=>!['profile','about','admin','legal','offline','share'].includes(id));
 const ACCOUNT_TABS=TABS.filter(([id])=>['profile','about','admin','legal'].includes(id));
 function toggleAccountMenu(ev){
   if(ev)ev.stopPropagation();
@@ -284,7 +284,7 @@ function show(id,arg){
   TAB=id;if(id==='legal'&&arg)LEGAL=arg;
   if(id!=='drill'&&document.body.classList.contains('drill'))exitDrill(true);
   renderNav();
-  const fn={home:vHome,dash:vDash,syllbot:vSyllbot,papers:vPapers,pyq:vPYQ,notes:vNotes,mock:vMock,kit:vKit,plan:vPlan,doubt:vDoubt,drill:vDrill,profile:vProfile,about:vAbout,admin:vAdmin,legal:vLegal}[id]||vHome;
+  const fn={home:vHome,dash:vDash,syllbot:vSyllbot,papers:vPapers,pyq:vPYQ,notes:vNotes,mock:vMock,kit:vKit,plan:vPlan,sprint:vSprint,mistakes:vMistakes,offline:vOffline,share:vShare,doubt:vDoubt,drill:vDrill,profile:vProfile,about:vAbout,admin:vAdmin,legal:vLegal}[id]||vHome;
   $('main').innerHTML='';fn($('main'));window.scrollTo(0,0);enhance($('main'));enhance($('nav'));
 }
 function cyclePickerHtml(){
@@ -599,6 +599,7 @@ function vDash(el){
   +'<circle cx="46" cy="46" r="34" fill="none" stroke="#FFF0DC" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+(ringC*(1-planPct/100))+'" transform="rotate(-90 46 46)"/></svg>'
   +'<div class="ring-txt"><b>'+planPct+'%</b><small>today</small></div></div></div>'
   +(p.track==='VTU'&&(+p.semester||1)<=2&&!p.cycle?cyclePickerHtml():'')
+  +(typeof dashboardPriorityHtml==='function'?dashboardPriorityHtml():'')
   +'<div class="grid">'
   +'<div class="card"><h3>Your track</h3><div class="big">'+esc(p.track||'Set track')+'</div>'
   +'<p><span class="track-tag">'+esc(p.track||'No track')+'</span>'+(p.branch?'<span class="track-tag">'+esc(p.branch)+' Sem '+esc(p.semester)+'</span>':'')+(p.cycle?'<span class="track-tag">'+esc(p.cycle)+' cycle</span>':'')+(p.board?'<span class="track-tag">'+esc(p.board)+'</span>':'')+'</p></div>'

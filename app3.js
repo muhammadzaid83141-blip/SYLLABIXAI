@@ -34,10 +34,11 @@ function botThreadHtml(){
     +'<li>If it is not in your notes, I answer from general knowledge and label it <b>Outside your notes</b>.</li>'
     +'<li>Try a chip below: Explain simply, 5-mark answer, Quiz me, Formula, Study plan.</li></ul></div>';
   }
-  return msgs.map(m=>{
+  return msgs.map((m,i)=>{
     const s=botSourceTag(m.a);
     return '<div class="msg-q">'+esc(m.q)+'</div>'
-      +'<div class="msg-a">'+s.tag+mdPoints(s.rest)+'</div>';
+      +'<div class="msg-a">'+s.tag+mdPoints(s.rest)
+      +'<div class="row" style="margin-top:10px"><button type="button" class="btn ghost small" onclick="saveBotNote('+i+')">Save to notes</button></div></div>';
   }).join('');
 }
 function vSyllbot(el){
@@ -55,7 +56,11 @@ function vSyllbot(el){
   +'<div class="chat-input"><textarea id="botQ" rows="2" placeholder="Ask SYLLBOT… e.g. Explain Newton second law" '
   +'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendSyllbot()}"></textarea>'
   +'<button class="btn magnetic" id="botSend" onclick="sendSyllbot()">Send</button></div>'
-  +'<div class="row" style="margin-top:10px;align-items:center">'+voiceBtn('botQ')
+  +'<div id="botImgPrev"></div>'
+  +'<div class="row" style="margin-top:10px;align-items:center">'
+  +'<label class="btn ghost small" for="botImg" style="cursor:pointer">Attach photo</label>'
+  +'<input id="botImg" type="file" accept="image/*" capture="environment" style="display:none" onchange="botImgPicked(this)">'
+  +voiceBtn('botQ')
   +'<button type="button" class="btn ghost small" onclick="clearSyllbot()">Clear chat</button>'
   +'<span class="mut small-t">Chat is saved to your account. AI can make mistakes — verify important answers.</span></div>'
   +'</div>';
@@ -71,8 +76,10 @@ function botMode(id,btn){
   const q=$('botQ');if(q){q.placeholder=ph;q.focus()}
 }
 async function sendSyllbot(){
-  const qEl=$('botQ');const q=qEl.value.trim();
-  if(!q){toast('Type a question first.');return}
+  const qEl=$('botQ');let q=qEl.value.trim();
+  const hasImg=typeof botImage!=='undefined'&&botImage;
+  if(!q&&hasImg)q='Solve the question in this photo step by step with detailed explanation.';
+  if(!q){toast('Type a question or attach a photo first.');return}
   const btn=$('botSend');btn.disabled=true;btn.textContent='Thinking…';
   const th=$('botThread');
   th.insertAdjacentHTML('beforeend','<div class="msg-q">'+esc(q)+'</div>'
@@ -81,7 +88,10 @@ async function sendSyllbot(){
   $('botTyping').scrollIntoView({block:'nearest'});
   qEl.value='';
   try{
-    await ai('syllbot',{question:q,mode:BOT_MODE,context:ctx(),history:(USER.syllbot||[]).slice(-20)});
+    const payload={question:q,mode:BOT_MODE,context:ctx()+(hasImg?' | Student attached a photo of the question — read it (OCR) and solve step by step. Start answer with: Source: Photo question':''),history:(USER.syllbot||[]).slice(-20)};
+    if(hasImg)Object.assign(payload,botImage);
+    await ai('syllbot',payload);
+    if(hasImg)clearBotImage();
     th.innerHTML=botThreadHtml();
     th.lastElementChild&&th.lastElementChild.scrollIntoView({block:'nearest'});
     markActive();
