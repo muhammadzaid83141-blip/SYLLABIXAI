@@ -27,11 +27,11 @@ nav{background:rgba(255,255,255,.92)!important;backdrop-filter:blur(12px);border
 .nav-overflow>button{background:#0A0A0A!important;color:#fff!important;border:0!important;border-radius:999px;padding:8px 16px;min-height:44px}
 .nav-overflow>button.on{background:linear-gradient(115deg,var(--lime),var(--lime-2))!important;color:#0A0A0A!important}
 .nav-menu{border:1px solid #E4E4E7!important;border-radius:18px!important;box-shadow:0 22px 48px rgba(10,10,10,.20)!important;padding:8px!important;min-width:220px}
-.nav-menu.on{animation:sxPanelFlip .3s var(--ease-spring) both!important}
+.nav-menu.on{animation:sxPanelIn .3s var(--ease-spring) both!important}
 .nav-menu button{border-radius:12px!important;min-height:44px}
 .nav-menu button:hover{background:#F7FEE7!important}
 .nav-menu button.on{background:#0A0A0A!important;color:var(--lime)!important}
-@keyframes sxPanelFlip{from{opacity:0;transform:perspective(700px) rotateX(-12deg) translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes sxPanelIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 /* mobile: floating rounded nav block (CouponBundle style) */
 @media(max-width:720px){
  nav{left:12px!important;right:12px!important;bottom:12px!important;border-radius:24px!important;background:rgba(10,10,10,.96)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 18px 44px rgba(10,10,10,.42)!important;padding:7px 6px!important;backdrop-filter:blur(12px)}
@@ -48,19 +48,20 @@ nav{background:rgba(255,255,255,.92)!important;backdrop-filter:blur(12px);border
  #toast{bottom:calc(96px + env(safe-area-inset-bottom))!important}
 }
 @keyframes sxPop{0%{transform:scale(.82)}55%{transform:scale(1.18)}100%{transform:scale(1.08)}}
-/* hero: black, lime spotlight, staged rise */
+/* hero: black, simple fade/slide rise (staged after intro) */
 .hero,.geo-hero,.dash-hero{background:#0A0A0A!important;border:0!important;border-radius:26px!important;box-shadow:0 24px 54px rgba(10,10,10,.34)!important;position:relative;overflow:hidden}
-.hero::before,.dash-hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;background:radial-gradient(560px circle at var(--sx,72%) var(--sy,26%),rgba(191,255,0,.20),transparent 62%)}
-.hero.sx-spot-on::before,.dash-hero.sx-spot-on::before{opacity:1}
 .geo-hero h1{font-size:clamp(38px,7vw,64px)!important;letter-spacing:-.035em;color:#fff!important}
 .hero-under{box-shadow:inset 0 -0.16em 0 var(--lime)!important}
-@keyframes sxRiseArc{0%{opacity:0;transform:translate(12px,24px) rotate(.5deg)}55%{opacity:1;transform:translate(-2px,-3px) rotate(-.15deg)}78%{transform:translate(0,1px)}100%{opacity:1;transform:none}}
-.hero>*,.dash-hero>*{animation:sxRiseArc .55s var(--ease-inout) both!important}
+@keyframes sxRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero>*,.dash-hero>*{animation:sxRise .45s var(--ease-inout) both!important}
 .hero>*:nth-child(2),.dash-hero>*:nth-child(2){animation-delay:.08s!important}
 .hero>*:nth-child(3){animation-delay:.16s!important}
 .hero>*:nth-child(4){animation-delay:.24s!important}
 .hero>*:nth-child(5){animation-delay:.32s!important}
-html.sx-intro .hero>*{animation-delay:.45s!important}
+html.sx-intro .hero>*,html.sx-intro .dash-hero>*{animation-delay:.95s!important}
+html.sx-intro .hero>*:nth-child(2),html.sx-intro .dash-hero>*:nth-child(2){animation-delay:1.03s!important}
+html.sx-intro .hero>*:nth-child(3),html.sx-intro .dash-hero>*:nth-child(3){animation-delay:1.11s!important}
+html.sx-intro .hero>*:nth-child(4),html.sx-intro .dash-hero>*:nth-child(4){animation-delay:1.19s!important}
 html.sx-intro-done .hero>*{animation-delay:.05s!important}
 .geo-hero .chip{border:1.5px solid rgba(255,255,255,.55)!important;color:#fff!important;background:rgba(255,255,255,.08)}
 .geo-hero .chip.solid{background:var(--lime)!important;color:#0A0A0A!important;border-color:var(--lime)!important}
@@ -68,27 +69,23 @@ html.sx-intro-done .hero>*{animation-delay:.05s!important}
 .syllbot-hero:hover{transform:translateY(-2px)!important;box-shadow:0 20px 44px rgba(132,204,22,.58)!important}
 .syllbot-hero small{color:#243B05!important}
 .syllbot-hero svg{animation:botBob 2.2s ease-in-out infinite!important}
-/* cards: minimal, hover lift + lime ring, 3D tilt glare on desktop */
+/* cards: minimal, hover lift + lime ring */
 .card{background:#fff!important;border:1px solid #E7E7E2!important;border-radius:20px!important;box-shadow:0 2px 6px rgba(10,10,10,.05),0 10px 26px rgba(10,10,10,.06)!important;position:relative;transition:transform .24s var(--ease-inout),box-shadow .24s ease,border-color .24s ease!important}
 @media(hover:hover) and (pointer:fine){
  .card:hover{transform:translate(-1px,-4px) rotate(-.15deg)!important;border-color:#B7E02E!important;box-shadow:0 18px 40px rgba(10,10,10,.12),0 0 0 3px rgba(191,255,0,.35)!important}
  .subj-tile:hover{transform:translateY(-3px) rotate(.3deg)!important;border-color:#B7E02E!important}
 }
-.card.sx-tilting{transition:box-shadow .25s ease,border-color .25s ease!important;will-change:transform;z-index:2}
-.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s ease;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(191,255,0,.16),rgba(255,255,255,.08) 38%,transparent 62%)}
-.card.sx-tilting::after{opacity:1}
 .sec-ic,.subj-ic{transition:transform .3s var(--ease-spring)!important}
 .card:hover .sec-ic,.subj-tile:hover .subj-ic{transform:rotate(-7deg) scale(1.1)}
-.card.sx-tilting .sec-ic{transform:translateZ(34px) rotate(-6deg) scale(1.1)}
 /* staggered reveal */
-.sx-reveal{opacity:0;transform:perspective(900px) translateY(16px) rotateX(4deg);transform-origin:50% 100%}
-.sx-reveal.in{opacity:1;transform:perspective(900px) translateY(0) rotateX(0);transition:opacity .45s var(--ease-inout) var(--d,0ms),transform .45s var(--ease-inout) var(--d,0ms)}
+.sx-reveal{opacity:0;transform:translateY(12px)}
+.sx-reveal.in{opacity:1;transform:none;transition:opacity .45s var(--ease-inout) var(--d,0ms),transform .45s var(--ease-inout) var(--d,0ms)}
 /* tab transition */
 #main>*{animation:sxTabIn .38s var(--ease-inout) both!important}
 #main>*:nth-child(2){animation-delay:.05s!important}
 #main>*:nth-child(3){animation-delay:.1s!important}
 #main>*:nth-child(4){animation-delay:.15s!important}
-@keyframes sxTabIn{0%{opacity:0;transform:translate(10px,18px) rotate(.35deg)}60%{opacity:1;transform:translate(-2px,-2px)}100%{opacity:1;transform:none}}
+@keyframes sxTabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* buttons: squash + magnetic spring */
 .btn{transition:transform .2s var(--ease-inout),box-shadow .2s ease,background .2s ease!important}
 .btn:hover{transform:translateY(-2px)!important;box-shadow:0 12px 26px rgba(10,10,10,.22)!important}
@@ -100,7 +97,7 @@ html.sx-intro-done .hero>*{animation-delay:.05s!important}
 main>h2::after{background:linear-gradient(90deg,var(--lime),var(--lime-2))!important;animation:sxGrow .6s var(--ease-out) both!important;transform-origin:0 50%}
 @keyframes sxGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #toast{background:#0A0A0A!important;color:#fff!important;border:1.5px solid var(--lime)!important;box-shadow:0 16px 38px rgba(10,10,10,.4)!important}
-.modal.on .box{animation:sxPanelFlip .32s var(--ease-spring) both!important}
+.modal.on .box{animation:sxPanelIn .32s var(--ease-spring) both!important}
 #moreSheet{border-radius:26px 26px 0 0!important;border-top:0!important;box-shadow:0 -22px 54px rgba(10,10,10,.35)!important;transition:transform .36s var(--ease-spring)!important}
 #moreSheet.on .more-item{animation:sxMenuItem .34s var(--ease-inout) both!important}
 #moreSheet.on .more-item:nth-child(2){animation-delay:.04s!important}
@@ -113,34 +110,29 @@ main>h2::after{background:linear-gradient(90deg,var(--lime),var(--lime-2))!impor
 .more-item.on{background:#0A0A0A!important;color:var(--lime)!important}
 .more-item.on .mi-ic{background:var(--lime)!important;color:#0A0A0A!important}
 body.sx-paused .syllbot-hero svg,body.sx-paused .typing i{animation-play-state:paused!important}
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:sxVtOut .26s var(--ease-inout) both}
-::view-transition-new(root){animation:sxVtIn .32s var(--ease-inout) both}
-@keyframes sxVtOut{to{opacity:0;transform:perspective(1000px) rotateX(2.5deg) translateY(-8px)}}
-@keyframes sxVtIn{from{opacity:0;transform:perspective(1000px) rotateX(-2.5deg) translateY(10px)}}
-/* logo cutout intro */
+/* logo cutout intro: smooth synced 1.4s, ends fully removed */
 .logoCutout{display:none}
-html.sx-intro .logoCutout{display:block;position:fixed;inset:0;z-index:400;overflow:hidden;cursor:pointer;background:transparent;animation:sxCutoutFade .9s var(--ease-out) both!important}
-.logoCutoutSvg{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 51%;animation:sxCutoutZoom .9s cubic-bezier(.72,0,.18,1) both!important}
+html.sx-intro .logoCutout{display:block;position:fixed;inset:0;z-index:400;overflow:hidden;cursor:pointer;background:transparent;will-change:opacity;animation:sxCutoutFade 1.4s cubic-bezier(.65,0,.35,1) both!important}
+.logoCutoutSvg{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 50%;will-change:transform,opacity;animation:sxCutoutZoom 1.4s cubic-bezier(.65,0,.35,1) both!important}
 .logoCutoutTall{display:none}
 @media(max-aspect-ratio:3/4){.logoCutoutWide{display:none}.logoCutoutTall{display:block}}
-.logoCutoutText{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:104px;font-weight:800;letter-spacing:-4px;fill:#000}
-.logoCutoutTall .logoCutoutText{font-size:100px}
-@keyframes sxCutoutZoom{0%{transform:scale(.94);opacity:0}16%{transform:scale(1);opacity:1}42%{transform:scale(1.05);opacity:1}80%{transform:scale(4.8);opacity:1}100%{transform:scale(7.5);opacity:1}}
-@keyframes sxCutoutFade{0%,70%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
-.logoCutoutMark{position:absolute;left:50%;top:calc(50% - 122px);transform:translate(-50%,0);width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:#0A0A0A;box-shadow:0 14px 34px rgba(191,255,0,.4);animation:sxCutoutMark .9s var(--ease-out) both!important}
+.logoCutoutText{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:96px;font-weight:800;letter-spacing:-3px;fill:#000}
+.logoCutoutTall .logoCutoutText{font-size:92px}
+@keyframes sxCutoutZoom{0%{transform:scale(.97);opacity:0}14%{transform:scale(1);opacity:1}46%{transform:scale(1.04);opacity:1}78%{transform:scale(3.2);opacity:1}100%{transform:scale(6);opacity:0}}
+@keyframes sxCutoutFade{0%,72%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
+.logoCutoutMark{position:absolute;left:50%;top:calc(50% - 118px);transform:translate(-50%,0);width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:#0A0A0A;box-shadow:0 14px 34px rgba(191,255,0,.4);will-change:transform,opacity;animation:sxCutoutMark 1.4s cubic-bezier(.22,1,.36,1) both!important}
 .logoCutoutMark img{width:54px;height:54px;border-radius:15px;display:block}
-@media(max-aspect-ratio:3/4){.logoCutoutMark{top:calc(50% - 172px)}}
-@keyframes sxCutoutMark{0%{opacity:0;transform:translate(-50%,14px) scale(.8) rotate(-8deg)}18%{opacity:1;transform:translate(-50%,0) scale(1) rotate(0)}42%{opacity:1;transform:translate(-50%,0) scale(1)}62%,100%{opacity:0;transform:translate(-50%,-26px) scale(1.5)}}
-.logoCutoutSweep{position:absolute;left:0;top:50%;width:42%;height:210px;pointer-events:none;mix-blend-mode:screen;opacity:0;background:linear-gradient(90deg,transparent,rgba(191,255,0,.55),transparent);transform:translate(-130%,-50%) skewX(-18deg);animation:sxCutoutSweep .5s var(--ease-out) .08s both!important}
+@media(max-aspect-ratio:3/4){.logoCutoutMark{top:calc(50% - 168px)}}
+@keyframes sxCutoutMark{0%{opacity:0;transform:translate(-50%,12px) scale(.85)}16%,46%{opacity:1;transform:translate(-50%,0) scale(1)}66%,100%{opacity:0;transform:translate(-50%,-20px) scale(1.35)}}
+.logoCutoutSweep{position:absolute;left:0;top:50%;width:42%;height:210px;pointer-events:none;mix-blend-mode:screen;opacity:0;background:linear-gradient(90deg,transparent,rgba(191,255,0,.55),transparent);transform:translate(-130%,-50%) skewX(-18deg);will-change:transform,opacity;animation:sxCutoutSweep .55s cubic-bezier(.22,1,.36,1) .28s both!important}
 @keyframes sxCutoutSweep{0%{opacity:0;transform:translate(-130%,-50%) skewX(-18deg)}25%{opacity:1}100%{opacity:0;transform:translate(330%,-50%) skewX(-18deg)}}
-.logoCutoutTag{position:absolute;left:50%;top:calc(50% + 92px);transform:translateX(-50%);white-space:nowrap;color:#fff;font-weight:700;font-size:16px;animation:sxCutoutTag .9s ease both!important}
+.logoCutoutTag{position:absolute;left:50%;top:calc(50% + 88px);transform:translateX(-50%);white-space:nowrap;color:#fff;font-weight:700;font-size:16px;animation:sxCutoutTag 1.4s ease both!important}
 .logoCutoutTag em{font-style:normal;color:var(--lime)}
-@media(max-aspect-ratio:3/4){.logoCutoutTag{top:calc(50% + 142px);font-size:14.5px}}
-@keyframes sxCutoutTag{0%,22%{opacity:0}38%,52%{opacity:1}68%,100%{opacity:0}}
-.logoCutoutSkip{position:absolute;right:20px;bottom:18px;color:rgba(255,255,255,.55);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;animation:sxCutoutTag .9s ease both!important}
-.logoCutout.skipped{animation:none!important;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
-.logoCutout.skipped .logoCutoutSvg{animation:none!important;transform:scale(2.6);transition:transform .28s ease}
+@media(max-aspect-ratio:3/4){.logoCutoutTag{top:calc(50% + 138px);font-size:14.5px}}
+@keyframes sxCutoutTag{0%,20%{opacity:0}34%,50%{opacity:1}66%,100%{opacity:0}}
+.logoCutoutSkip{position:absolute;right:20px;bottom:18px;color:rgba(255,255,255,.55);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;animation:sxCutoutTag 1.4s ease both!important}
+.logoCutout.skipped{animation:none!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s ease}
+.logoCutout.skipped .logoCutoutSvg{animation:none!important;transform:scale(2.4);opacity:0;transition:transform .28s ease,opacity .28s ease}
 .logoCutout.skipped .logoCutoutMark,.logoCutout.skipped .logoCutoutTag,.logoCutout.skipped .logoCutoutSkip,.logoCutout.skipped .logoCutoutSweep{animation:none!important;opacity:0}
 .sx-focus-stage{box-shadow:0 0 0 3px var(--lime),0 0 0 10px rgba(191,255,0,.3),0 16px 38px rgba(10,10,10,.16)!important;border-radius:16px;transition:box-shadow .28s ease}
 /* feature pack */
@@ -166,17 +158,13 @@ html.sx-intro .logoCutout{display:block;position:fixed;inset:0;z-index:400;overf
 /* low-power / touch: flat, fast */
 @media(hover:none),(pointer:coarse),(max-width:1023px){
  .card:hover,.subj-tile:hover{transform:none!important}
- .card::after{display:none}
- .hero::before,.dash-hero::before{display:none}
- nav{backdrop-filter:none}
+  nav{backdrop-filter:none}
 }
-html.sx-lowpower .card::after{display:none}
-@media(prefers-reduced-motion:reduce){
+html.sx-lowpower @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
  .sx-reveal{opacity:1;transform:none}
  html.sx-intro .logoCutout{display:none}
  .card:hover,.btn:hover,.syllbot-hero:hover{transform:none!important}
- ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
 
 .palette button.answered{background:linear-gradient(115deg,var(--lime),var(--lime-2))!important;color:#0A0A0A!important;border-color:transparent}

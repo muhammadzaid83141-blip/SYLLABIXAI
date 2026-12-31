@@ -834,7 +834,7 @@ main>h2::after{background:#BFFF00!important;height:5px!important;width:56px!impo
 h2{letter-spacing:-.02em}
 
 
-</style><link rel="stylesheet" href="/motion.css?v=15"><script>
+</style><link rel="stylesheet" href="/motion.css?v=16"><script>
 (function(){try{
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var conn=navigator.connection||{};
@@ -844,13 +844,33 @@ h2{letter-spacing:-.02em}
 </script>
 </head><body>
 <div class="logoCutout" id="logoCutout" aria-hidden="true">
-<svg class="logoCutoutSvg logoCutoutWide" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" focusable="false"><defs><mask id="sxCutoutMaskWide"><rect x="0" y="0" width="1200" height="675" fill="#fff"/><text x="600" y="345" text-anchor="middle" dominant-baseline="middle" textLength="820" lengthAdjust="spacingAndGlyphs" class="logoCutoutText">SYLLABIXAI</text></mask></defs><rect x="0" y="0" width="1200" height="675" fill="#0A0A0A" mask="url(#sxCutoutMaskWide)"/></svg>
-<svg class="logoCutoutSvg logoCutoutTall" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice" focusable="false"><defs><mask id="sxCutoutMaskTall"><rect x="0" y="0" width="600" height="900" fill="#fff"/><text x="300" y="398" text-anchor="middle" dominant-baseline="middle" textLength="470" lengthAdjust="spacingAndGlyphs" class="logoCutoutText">SYLLABIX</text><text x="300" y="502" text-anchor="middle" dominant-baseline="middle" textLength="300" lengthAdjust="spacingAndGlyphs" class="logoCutoutText">AI</text></mask></defs><rect x="0" y="0" width="600" height="900" fill="#0A0A0A" mask="url(#sxCutoutMaskTall)"/></svg>
+<svg class="logoCutoutSvg logoCutoutWide" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid meet" focusable="false"><defs><mask id="sxCutoutMaskWide"><rect x="0" y="0" width="1200" height="675" fill="#fff"/><text x="600" y="338" text-anchor="middle" dominant-baseline="middle" textLength="760" lengthAdjust="spacingAndGlyphs" class="logoCutoutText">SYLLABIXAI</text></mask></defs><rect x="0" y="0" width="1200" height="675" fill="#0A0A0A" mask="url(#sxCutoutMaskWide)"/></svg>
+<svg class="logoCutoutSvg logoCutoutTall" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet" focusable="false"><defs><mask id="sxCutoutMaskTall"><rect x="0" y="0" width="600" height="900" fill="#fff"/><text x="300" y="405" text-anchor="middle" dominant-baseline="middle" textLength="440" lengthAdjust="spacingAndGlyphs" class="logoCutoutText">SYLLABIX</text><text x="300" y="505" text-anchor="middle" dominant-baseline="middle" textLength="240" lengthAdjust="spacingAndGlyphs" class="logoCutoutText">AI</text></mask></defs><rect x="0" y="0" width="600" height="900" fill="#0A0A0A" mask="url(#sxCutoutMaskTall)"/></svg>
 <span class="logoCutoutMark"><img src="/icon-192.png?v=2" alt=""></span>
 <span class="logoCutoutSweep"></span>
 <span class="logoCutoutTag">One syllabus. One plan. <em>No panic.</em></span>
 <span class="logoCutoutSkip">Tap to skip</span>
 </div>
+<script>
+(function(){try{
+  var w=window.innerWidth||1200,h=window.innerHeight||675;
+  document.querySelectorAll(".logoCutoutSvg").forEach(function(svg){
+    svg.setAttribute("viewBox","0 0 "+w+" "+h);
+    var rects=svg.querySelectorAll("rect");
+    rects.forEach(function(r){r.setAttribute("width",w);r.setAttribute("height",h);});
+    var texts=svg.querySelectorAll("text");
+    if(svg.classList.contains("logoCutoutTall")){
+      texts[0].setAttribute("x",w/2);texts[0].setAttribute("y",h/2-52);
+      texts[0].setAttribute("textLength",Math.min(w*0.82,520));texts[0].style.fontSize=Math.min(w*0.17,96)+"px";
+      texts[1].setAttribute("x",w/2);texts[1].setAttribute("y",h/2+48);
+      texts[1].setAttribute("textLength",Math.min(w*0.44,280));texts[1].style.fontSize=Math.min(w*0.17,96)+"px";
+    }else{
+      texts[0].setAttribute("x",w/2);texts[0].setAttribute("y",h/2);
+      texts[0].setAttribute("textLength",Math.min(w*0.68,980));texts[0].style.fontSize=Math.min(w*0.085,110)+"px";
+    }
+  });
+}catch(e){}})();
+</script>
 <header><div class="logo" onclick="show('home')" role="button" aria-label="SYLLABIXAI home"><img class="logo-mark" src="/icon-192.png?v=2" alt="" width="36" height="36">SYLLABIX<span>AI</span></div><div id="who">Loading…</div></header>
 <nav id="nav" aria-label="Sections"></nav><div class="global-search"><label class="sr-only" for="globalSearch" style="position:absolute;left:-9999px">Search SYLLABIXAI</label><input id="globalSearch" type="search" placeholder="Search subjects, tools, pages…" autocomplete="off" aria-label="Search subjects, tools and pages"><div class="gs-results" id="globalSearchResults" role="listbox" aria-label="Search results"></div></div>
 <div class="ticker-wrap" aria-hidden="true"><div class="ticker"><div class="ticker-track"><span>SYLLBOT <b>✦</b> PAPERS WITH ANSWERS <i>✦</i> PREVIOUS YEAR QUESTIONS <u>✦</u> EXAM SPRINT <b>✦</b> MISTAKE NOTEBOOK <i>✦</i> NOTES AI <u>✦</u> MOCK TESTS <b>✦</b> OFFLINE PACK <i>✦</i> ULTRA DRILL <u>✦</u> ONE SYLLABUS. ONE PLAN. NO PANIC. <b>✦</b>&nbsp;</span><span>SYLLBOT <b>✦</b> PAPERS WITH ANSWERS <i>✦</i> PREVIOUS YEAR QUESTIONS <u>✦</u> EXAM SPRINT <b>✦</b> MISTAKE NOTEBOOK <i>✦</i> NOTES AI <u>✦</u> MOCK TESTS <b>✦</b> OFFLINE PACK <i>✦</i> ULTRA DRILL <u>✦</u> ONE SYLLABUS. ONE PLAN. NO PANIC. <b>✦</b>&nbsp;</span></div></div></div>
@@ -890,4 +910,4 @@ h2{letter-spacing:-.02em}
 <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeHold()">Cancel — do nothing</button>
 </div></div>
 <div id="moreBackdrop" onclick="closeMore()"></div><div id="moreSheet" role="dialog" aria-label="More sections" aria-hidden="true"><div class="more-handle"></div><div class="more-head"><h3>More sections</h3><button class="more-close" aria-label="Close more menu" onclick="closeMore()">×</button></div><div class="more-grid"><button class="more-item" data-tab="pyq" onclick="show('pyq')"><span class="mi-ic">P</span>PYQ</button><button class="more-item" data-tab="notes" onclick="show('notes')"><span class="mi-ic">N</span>Notes</button><button class="more-item" data-tab="mock" onclick="show('mock')"><span class="mi-ic">M</span>Mock</button><button class="more-item" data-tab="kit" onclick="show('kit')"><span class="mi-ic">S</span>Study Kit</button><button class="more-item" data-tab="plan" onclick="show('plan')"><span class="mi-ic">Pl</span>Plan</button><button class="more-item" data-tab="sprint" onclick="show('sprint')"><span class="mi-ic">ES</span>Exam Sprint</button><button class="more-item" data-tab="mistakes" onclick="show('mistakes')"><span class="mi-ic">MN</span>Mistakes</button><button class="more-item" data-tab="offline" onclick="show('offline')"><span class="mi-ic">OP</span>Offline Pack</button><button class="more-item" data-tab="share" onclick="show('share')"><span class="mi-ic">SP</span>Share Progress</button><button class="more-item" data-tab="doubt" onclick="show('doubt')"><span class="mi-ic">?</span>Doubt</button><button class="more-item" data-tab="drill" onclick="show('drill')"><span class="mi-ic">D</span>Drill</button><button class="more-item" data-tab="profile" onclick="show('profile')"><span class="mi-ic">Pr</span>Profile</button></div><div class="more-sub"><button class="more-item" data-tab="about" onclick="show('about')">About Us</button><button class="more-item" data-tab="admin" onclick="show('admin')">Admin</button><button class="more-item" data-tab="legal" onclick="show('legal')">Legal</button></div></div><div id="installWrap"><button id="installBtn" onclick="installApp()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m6.5 10 5.5 5.5L17.5 10"/><path d="M4 20h16"/></svg>Install app</button><button id="installClose" aria-label="Dismiss install prompt" onclick="dismissInstall(event)">×</button></div><div id="toast"></div>
-<script defer src="/app1.js?v=15"></script><script defer src="/app3.js?v=15"></script><script defer src="/app4.js?v=15"></script><script defer src="/app2.js?v=15"></script><script defer src="/motion.js?v=15"></script><script defer src="/features.js?v=15"></script></body></html>
+<script defer src="/app1.js?v=16"></script><script defer src="/app3.js?v=16"></script><script defer src="/app4.js?v=16"></script><script defer src="/app2.js?v=16"></script><script defer src="/motion.js?v=16"></script><script defer src="/features.js?v=16"></script></body></html>

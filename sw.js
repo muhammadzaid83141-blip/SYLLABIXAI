@@ -1,8 +1,8 @@
-// SYLLABIXAI service worker v15: network-first for HTML/JS so fixes reach
+// SYLLABIXAI service worker v16: network-first for HTML/JS so fixes reach
 // users immediately (old cache-first JS trapped stale login code).
 // Cache is only an offline fallback. API always network.
-const CACHE = 'syllabixai-v15';
-const SHELL = ['/', '/index.html','/app1.js?v=15','/app2.js?v=15','/app3.js?v=15','/app4.js?v=15','/motion.js?v=15','/features.js?v=15', '/motion.css?v=15','/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
+const CACHE = 'syllabixai-v16';
+const SHELL = ['/', '/index.html','/app1.js?v=16','/app2.js?v=16','/app3.js?v=16','/app4.js?v=16','/motion.js?v=16','/features.js?v=16', '/motion.css?v=16','/manifest.json','/icon.svg','/icon-192.png','/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

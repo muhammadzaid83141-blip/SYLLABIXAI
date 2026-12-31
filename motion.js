@@ -1,8 +1,8 @@
 // SYLLABIXAI motion layer — CouponBundle motion language ported 2026-12-31.
 // Logo cutout reveal, staged focus, staggered reveals, scroll progress,
-// hero spotlight/parallax, 3D card tilt + glare, desktop nav pill glide.
+// desktop nav pill glide. No spotlight/parallax/tilt overlays.
 // Perf: transform/opacity only, rAF-throttled, reduced-motion + low-power
-// (touch/coarse/small/low-memory/data-saver) disable 3D/spotlight/parallax.
+// (touch/coarse/small/low-memory/data-saver) stay flat and fast.
 (function () {
   "use strict";
   var mq = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
@@ -33,7 +33,7 @@
       }, hold);
     }
     function stageFocus(fast) {
-      var at = fast ? [40, 140, 240, 340, 440] : [90, 230, 380, 530, 680];
+      var at = fast ? [30, 120, 210, 300, 390] : [980, 1080, 1180, 1280, 1380];
       var hold = fast ? 220 : 300;
       later(function () { highlight([document.querySelector("header .logo")], hold); }, at[0]);
       later(function () { highlight([document.querySelector(".hero h1,.dash-hero h2,main h2")], hold); }, at[1]);
@@ -54,13 +54,13 @@
       root.classList.add("sx-intro-done");
       overlay.classList.add("skipped");
       cleanup(); stageFocus(true);
-      setTimeout(function () { overlay.remove(); }, 340);
+      overlay.style.pointerEvents = "none"; setTimeout(function () { overlay.remove(); }, 300);
     }
     overlay.addEventListener("pointerdown", skip);
     window.addEventListener("keydown", skip, true);
     stageFocus(false);
-    later(function () { if (!finished) { finished = true; cleanup(); overlay.remove(); } }, 900);
-    setTimeout(function () { if (overlay.parentNode) overlay.remove(); }, 1100);
+    later(function () { if (!finished) { finished = true; cleanup(); root.classList.add("sx-intro-done"); overlay.remove(); } }, 1450);
+    setTimeout(function () { if (overlay.parentNode) overlay.remove(); root.classList.remove("sx-intro"); }, 2500); // safety: never cover content
   })();
 
   /* ---- Staggered reveal (animate once, capped, JS-added hidden state) ---- */
@@ -105,7 +105,7 @@
     }).observe(main, { childList: true, subtree: false });
   }
 
-  /* ---- Scroll progress + header state + hero parallax (desktop) ---- */
+  /* ---- Scroll progress + header state ---- */
   (function scrollFx() {
     var bar = document.createElement("div");
     bar.className = "sx-scroll-progress";
@@ -119,18 +119,6 @@
       if (header) header.classList.toggle("sx-scrolled", y > 8);
       var max = document.documentElement.scrollHeight - window.innerHeight;
       bar.style.transform = "scaleX(" + (max > 0 ? Math.min(y / max, 1) : 0) + ")";
-      if (reduced || lowPower) return;
-      var hero = document.querySelector(".hero,.dash-hero");
-      if (!hero) return;
-      var h = hero.offsetHeight || 400;
-      if (y < h) {
-        var p = y / h;
-        var title = hero.querySelector("h1,h2");
-        if (title) {
-          title.style.transform = "translateY(" + (y * 0.1).toFixed(1) + "px)";
-          title.style.opacity = String(Math.max(1 - p * 0.5, 0.4));
-        }
-      }
     }
     window.addEventListener("scroll", function () {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
@@ -146,69 +134,7 @@
     document.body.classList.toggle("sx-paused", document.hidden);
   });
 
-  if (reduced || lowPower || !fine) return; // 3D layer: desktop fine-pointer only
-
-  /* ---- 3D card tilt + lime glare (delegated, dynamic cards OK) ---- */
-  (function tilt() {
-    var sel = "#main .card, main .card, .subj-tile";
-    var active = null, raf = 0, lastEv = null;
-    function apply() {
-      raf = 0;
-      if (!active || !lastEv) return;
-      var r = active.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      var px = (lastEv.clientX - r.left) / r.width;
-      var py = (lastEv.clientY - r.top) / r.height;
-      var ry = (px - 0.5) * 10, rx = (0.5 - py) * 10;
-      active.style.transform = "perspective(900px) rotateX(" + rx.toFixed(2) +
-        "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(-4px) scale(1.012)";
-      active.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
-      active.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
-    }
-    function reset(el) {
-      el.classList.remove("sx-tilting");
-      el.style.transition = "transform .45s cubic-bezier(.34,1.45,.64,1),box-shadow .25s ease,border-color .25s ease";
-      el.style.transform = "";
-      setTimeout(function () { el.style.transition = ""; }, 460);
-    }
-    document.addEventListener("pointerover", function (e) {
-      var el = e.target.closest && e.target.closest(sel);
-      if (!el || el === active) return;
-      if (el.closest(".chat,.modal,#moreSheet,body.drill")) return;
-      if (active) reset(active);
-      active = el; el.classList.add("sx-tilting");
-    });
-    document.addEventListener("pointermove", function (e) {
-      if (!active) return;
-      if (!active.contains(e.target)) { reset(active); active = null; return; }
-      lastEv = e;
-      if (!raf) raf = requestAnimationFrame(apply);
-    }, { passive: true });
-    document.addEventListener("pointerleave", function () {
-      if (active) { reset(active); active = null; }
-    });
-  })();
-
-  /* ---- Hero lime spotlight follows cursor ---- */
-  (function spotlight() {
-    var raf = 0, ev = null, hero = null;
-    document.addEventListener("pointermove", function (e) {
-      var h = e.target.closest && e.target.closest(".hero,.dash-hero");
-      if (!h) {
-        if (hero) { hero.classList.remove("sx-spot-on"); hero = null; }
-        return;
-      }
-      hero = h; ev = e;
-      if (!raf) raf = requestAnimationFrame(function () {
-        raf = 0;
-        if (!hero || !ev) return;
-        var r = hero.getBoundingClientRect();
-        hero.classList.add("sx-spot-on");
-        hero.style.setProperty("--sx", (((ev.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
-        hero.style.setProperty("--sy", (((ev.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
-      });
-    }, { passive: true });
-  })();
+  if (reduced || lowPower || !fine) return; // nav pill glide: desktop fine-pointer only
 
   /* ---- Desktop nav pill glide (lime block behind active tab) ---- */
   (function navPill() {
