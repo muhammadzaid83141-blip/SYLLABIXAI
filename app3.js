@@ -12,7 +12,7 @@ function syllbotIcon(size){
   +'</svg>';
 }
 let BOT_MODE='chat';
-const BOT_CHIPS=[['chat','Ask anything'],['simple','Explain simply'],['5-mark','5-mark answer'],['quiz','Quiz me'],['formula','Formula'],['plan','Study plan'],['notes','From my notes']];
+const BOT_CHIPS=[['chat','Ask anything'],['simple','Explain simply'],['5-mark','5-mark answer'],['quiz','Quiz me'],['formula','Formula'],['plan','Study plan'],['notes','From my notes'],['photo','Photo doubt']];
 function botSourceTag(text){
   const first=String(text||'').split(/\r?\n/).map(x=>x.trim()).find(Boolean)||'';
   const m=first.match(/^Source:\s*(.+)$/i);
@@ -36,9 +36,16 @@ function botThreadHtml(){
   }
   return msgs.map((m,i)=>{
     const s=botSourceTag(m.a);
+    const last=i===msgs.length-1;
     return '<div class="msg-q">'+esc(m.q)+'</div>'
       +'<div class="msg-a">'+s.tag+mdPoints(s.rest)
-      +'<div class="row" style="margin-top:10px"><button type="button" class="btn ghost small" onclick="saveBotNote('+i+')">Save to notes</button></div></div>';
+      +'<div class="row" style="margin-top:10px"><button type="button" class="btn ghost small" onclick="saveBotNote('+i+')">Save to notes</button>'
+      +'<button type="button" class="btn ghost small" onclick="copyBotAnswer('+i+')">Copy answer</button></div>'
+      +(last?'<div class="bot-followups" aria-label="Follow up">'
+        +[['simple','Explain simpler'],['5-mark','5-mark version'],['quiz','Quiz me on this'],['chat','Give an example']]
+          .map(([mode,label])=>'<button type="button" class="chip-btn" onclick="botFollowup(\''+mode+'\',\''+label+'\')">'+label+'</button>').join('')
+        +'</div>':'')
+      +'</div>';
   }).join('');
 }
 function vSyllbot(el){
@@ -51,6 +58,8 @@ function vSyllbot(el){
   +'<li>Detailed points, symbols as signs: θ π Δ √ ∫.</li></ul></div></div>'
   +'<div class="checks" id="botChips" style="margin-top:16px">'
   +BOT_CHIPS.map(([id,t])=>'<button type="button" class="chip-btn'+(BOT_MODE===id?' on':'')+'" onclick="botMode(\''+id+'\',this)">'+t+'</button>').join('')
+  +(((typeof weakTopics==='function'&&weakTopics()[0])||(profile().weak||[])[0])
+    ?'<button type="button" class="chip-btn" onclick="botWeakHelp()">Weak topic help</button>':'')
   +'</div>'
   +'<div class="chat" id="botThread">'+botThreadHtml()+'</div>'
   +'<div class="chat-input"><textarea id="botQ" rows="2" placeholder="Ask SYLLBOT… e.g. Explain Newton second law" '
@@ -64,7 +73,7 @@ function vSyllbot(el){
   +'<button type="button" class="btn ghost small" onclick="clearSyllbot()">Clear chat</button>'
   +'<span class="mut small-t">Chat is saved to your account. AI can make mistakes — verify important answers.</span></div>'
   +'</div>';
-  const th=$('botThread');if(th)th.lastElementChild&&th.lastElementChild.scrollIntoView({block:'nearest'});
+  const th=$('botThread');if(th)th.lastElementChild&&th.lastElementChild.scrollIntoView&&th.lastElementChild.scrollIntoView({block:'nearest'});
 }
 function botMode(id,btn){
   BOT_MODE=id;
@@ -72,7 +81,8 @@ function botMode(id,btn){
   if(btn){btn.classList.add('on');btn.classList.remove('squash');void btn.offsetWidth;btn.classList.add('squash')}
   const ph={chat:'Ask SYLLBOT anything…',simple:'Topic to explain simply…','5-mark':'Question for a 5-mark answer…',
     quiz:'Topic for quiz — e.g. Quiz me on Thermodynamics',formula:'Formula topic — e.g. Rotational motion formulas',
-    plan:'Study plan — e.g. Plan for my exam in 10 days',notes:'Ask from my notes only…'}[id];
+    plan:'Study plan — e.g. Plan for my exam in 10 days',notes:'Ask from my notes only…',photo:'Attach a photo below, then tap Send…'}[id];
+  if(id==='photo'){const f=$('botImg');if(f)f.click()}
   const q=$('botQ');if(q){q.placeholder=ph;q.focus()}
 }
 async function sendSyllbot(){
@@ -84,8 +94,10 @@ async function sendSyllbot(){
   const th=$('botThread');
   th.insertAdjacentHTML('beforeend','<div class="msg-q">'+esc(q)+'</div>'
     +'<div class="msg-a" id="botTyping"><span class="typing"><i></i><i></i><i></i></span> '
-    +'<span class="mut">SYLLBOT is checking your notes, then answering in detailed points…</span></div>');
-  $('botTyping').scrollIntoView({block:'nearest'});
+    +'<span class="mut" id="botTypingTxt">SYLLBOT is checking your notes…</span></div>');
+  const _stages=['Checking your notes…','Thinking in detailed points…','Writing with symbols as signs…'];let _si=0;
+  const _stageTimer=setInterval(()=>{const e=$('botTypingTxt');if(!e){clearInterval(_stageTimer);return}_si=(_si+1)%_stages.length;e.textContent=_stages[_si]},1400);
+  const _bt=$('botTyping');if(_bt&&_bt.scrollIntoView)_bt.scrollIntoView({block:'nearest'});
   qEl.value='';
   try{
     const payload={question:q,mode:BOT_MODE,context:ctx()+(hasImg?' | Student attached a photo of the question — read it (OCR) and solve step by step. Start answer with: Source: Photo question':''),history:(USER.syllbot||[]).slice(-20)};
@@ -93,12 +105,35 @@ async function sendSyllbot(){
     await ai('syllbot',payload);
     if(hasImg)clearBotImage();
     th.innerHTML=botThreadHtml();
-    th.lastElementChild&&th.lastElementChild.scrollIntoView({block:'nearest'});
+    th.lastElementChild&&th.lastElementChild.scrollIntoView&&th.lastElementChild.scrollIntoView({block:'nearest'});
     markActive();
   }catch(e){
     const t=$('botTyping');
     if(t)t.innerHTML='<span class="src-tag outside">Could not answer</span><ul class="pts"><li>'+esc(e.message)+'</li><li>Nothing was saved or faked. Try again in a moment.</li></ul>';
-  }finally{btn.disabled=false;btn.textContent='Send'}
+  }finally{clearInterval(_stageTimer);btn.disabled=false;btn.textContent='Send'}
+}
+
+function botFollowup(mode,label){
+  BOT_MODE=mode;
+  document.querySelectorAll('#botChips .chip-btn').forEach(b=>b.classList.toggle('on',b.textContent.trim()===({simple:'Explain simply','5-mark':'5-mark answer',quiz:'Quiz me',chat:'Ask anything'})[mode]));
+  const msgs=(USER&&USER.syllbot)||[];const last=msgs[msgs.length-1];
+  const q=$('botQ');if(!q)return;
+  q.value=(label==='Give an example'?'Give a real-life example for: ':'')+(last?last.q:'');
+  q.focus();toast(label+' — tap Send.');
+}
+function botWeakHelp(){
+  const wt=(typeof weakTopics==='function'&&weakTopics()[0])?weakTopics()[0][0]:((profile().weak||[])[0]||'');
+  if(!wt){toast('No weak topic yet — finish a mock first.');return}
+  BOT_MODE='simple';
+  const q=$('botQ');if(q){q.value='Explain my weak topic step by step with examples: '+wt;q.focus()}
+  toast('Weak topic loaded — tap Send.');
+}
+function copyBotAnswer(i){
+  const m=((USER&&USER.syllbot)||[])[i];if(!m)return;
+  const text='Q: '+m.q+'\n\n'+m.a;
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(()=>toast('Answer copied.')).catch(()=>toast('Copy blocked by browser.'));
+  else toast('Copy not supported in this browser.');
 }
 function clearSyllbot(){
   openHold('Clear SYLLBOT chat?','<ul class="pts"><li>All saved SYLLBOT questions and answers will be deleted.</li><li>Your notes and other data stay safe.</li></ul>','HOLD TO CLEAR CHAT',async()=>{

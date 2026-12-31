@@ -142,7 +142,7 @@ function mockInstructions(){
   +'<li><b>'+mock.questions.length+' questions</b> • <b>'+mock.mins+' minutes</b> • Subjects: '+esc(mock.subjects.join(', '))+'</li>'
   +'<li>Tap an option A–D, then <b>Save &amp; Next</b>.</li>'
   +'<li><b>Mark for Review</b> flags a question in the palette (yellow).</li>'
-  +'<li>Palette: burgundy = answered, yellow = marked, white = not answered.</li>'
+  +'<li>Palette: lime = answered, yellow = marked, white = not answered.</li>'
   +'<li>Timer auto-submits at 0. No negative marking unless your real exam has it — check your pattern.</li></ul>'
   +'<button class="btn magnetic" onclick="mockCountdown()">I understand — start</button> '
   +'<button class="btn ghost" onclick="vMock(document.getElementById(\'main\'));enhance(document.getElementById(\'main\'))">Cancel</button></div>';

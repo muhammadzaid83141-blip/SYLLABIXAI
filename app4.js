@@ -63,7 +63,7 @@ function reviseHtml(list){
     :'<button class="btn" onclick="reviseShow=true;vMistakes(document.getElementById(\'main\'));enhance(document.getElementById(\'main\'))">Show answer</button>')
   +'</div>';
 }
-function startRevise(){reviseIdx=0;reviseShow=false;vMistakes($('main'));enhance($('main'));const b=$('reviseBox');b&&b.scrollIntoView({block:'nearest'})}
+function startRevise(){reviseIdx=0;reviseShow=false;vMistakes($('main'));enhance($('main'));const b=$('reviseBox');b&&b.scrollIntoView&&b.scrollIntoView({block:'nearest'})}
 function reviseNext(){reviseIdx=(reviseIdx||0)+1;reviseShow=false;vMistakes($('main'));enhance($('main'))}
 async function reviseMastered(id){await toggleMastered(id,true);reviseShow=false;vMistakes($('main'));enhance($('main'))}
 async function toggleMastered(id,silent){

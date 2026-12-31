@@ -255,8 +255,9 @@ function navIcon(id){
   }[id]||'';
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 }
-const CORE_TABS=TABS.filter(([id])=>!['profile','about','admin','legal','offline','share'].includes(id));
-const ACCOUNT_TABS=TABS.filter(([id])=>['profile','about','admin','legal'].includes(id));
+/* Simple nav (2026-12-31): 5 core pills + More menu with everything else. */
+const CORE_TABS=[['home','Home'],['dash','Dashboard'],['syllbot','SYLLBOT'],['papers','Papers'],['mock','Mock']];
+const ACCOUNT_TABS=[['challenge','Daily Challenge'],['focus','Focus Timer'],['pyq','PYQ'],['notes','Notes'],['kit','Study Kit'],['plan','Plan'],['sprint','Exam Sprint'],['mistakes','Mistakes'],['doubt','Doubt'],['drill','DRILL'],['offline','Offline Pack'],['share','Share Progress'],['invite','Invite Friends'],['profile','Profile'],['about','About Us'],['admin','Admin'],['legal','Legal']];
 function toggleAccountMenu(ev){
   if(ev)ev.stopPropagation();
   const m=document.getElementById('accountMenu');if(m)m.classList.toggle('on');
@@ -265,7 +266,7 @@ function closeAccountMenu(){const m=document.getElementById('accountMenu');if(m)
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.nav-overflow'))closeAccountMenu()});
 function renderNav(){
   const desktop='<div class="nav-desktop"><div class="nav-core">'+CORE_TABS.map(([id,t])=>'<button class="'+(TAB===id?'on':'')+'" onclick="show(\''+id+'\')">'+t+'</button>').join('')+'</div>'
-    +'<div class="nav-overflow"><button class="'+(ACCOUNT_TABS.some(([id])=>id===TAB)?'on':'')+'" aria-haspopup="menu" onclick="toggleAccountMenu(event)">Account ▾</button>'
+    +'<div class="nav-overflow"><button class="'+(ACCOUNT_TABS.some(([id])=>id===TAB)?'on':'')+'" aria-haspopup="menu" onclick="toggleAccountMenu(event)">More ▾</button>'
     +'<div class="nav-menu" id="accountMenu" role="menu">'+ACCOUNT_TABS.map(([id,t])=>'<button role="menuitem" class="'+(TAB===id?'on':'')+'" onclick="show(\''+id+'\')">'+t+'</button>').join('')+'</div></div></div>';
   const mobile='<div class="nav-mobile">'+MOBILE_TABS.map(([id,t])=>'<button class="'+(TAB===id?'on':'')+'" aria-label="'+t+'" onclick="show(\''+id+'\')">'+navIcon(id)+'<span>'+t+'</span></button>').join('')
     +'<button id="moreTabBtn" class="'+(MORE_TABS.includes(TAB)?'on':'')+'" aria-label="More sections" aria-haspopup="dialog" onclick="toggleMore()">'+navIcon('more')+'<span>More</span></button></div>';
@@ -291,7 +292,7 @@ function show(id,arg){
   TAB=id;if(id==='legal'&&arg)LEGAL=arg;
   if(id!=='drill'&&document.body.classList.contains('drill'))exitDrill(true);
   renderNav();
-  const fn={home:vHome,dash:vDash,syllbot:vSyllbot,papers:vPapers,pyq:vPYQ,notes:vNotes,mock:vMock,kit:vKit,plan:vPlan,sprint:vSprint,mistakes:vMistakes,offline:vOffline,share:vShare,doubt:vDoubt,drill:vDrill,profile:vProfile,about:vAbout,admin:vAdmin,legal:vLegal}[id]||vHome;
+  const VIEWS={home:'vHome',dash:'vDash',syllbot:'vSyllbot',papers:'vPapers',pyq:'vPYQ',notes:'vNotes',mock:'vMock',kit:'vKit',plan:'vPlan',sprint:'vSprint',mistakes:'vMistakes',offline:'vOffline',share:'vShare',doubt:'vDoubt',drill:'vDrill',profile:'vProfile',about:'vAbout',admin:'vAdmin',legal:'vLegal'};const fn=(typeof window[VIEWS[id]]==='function')?window[VIEWS[id]]:vHome;
   $('main').innerHTML='';fn($('main'));window.scrollTo(0,0);enhance($('main'));enhance($('nav'));
 }
 function cyclePickerHtml(){
@@ -471,7 +472,7 @@ function googleIcon(){
 }
 function googleLogin(){
   if(AUTHCFG&&!AUTHCFG.google){toast('Google login setup pending — keys not added yet. Use email login.');return}
-  location.href='/api/app?action=google-start';
+  location.href='/api/app?action=google-start'+(window.sxStoredRef&&sxStoredRef()?('&ref='+encodeURIComponent(sxStoredRef())):'');
 }
 let otpCooldown=null;
 async function otpSend(){
@@ -517,7 +518,7 @@ async function auth(kind){
   msg.textContent=kind==='register'?'Creating your account…':'Logging in…';
   try{
     // Login sends email+password only — onboarding fields can never block or overwrite it.
-    await api(kind,kind==='register'?{email,password,profile:prof}:{email,password});
+    await api(kind,kind==='register'?{email,password,profile:prof,ref:(window.sxStoredRef?sxStoredRef():'')}:{email,password});
     toast(kind==='register'?'Account created. Welcome!':'Logged in.');
     show(profile().track?'dash':'home');
   }catch(e){
@@ -616,7 +617,7 @@ function vDash(el){
     {t:'1 timed mock section',done:false},
     {t:'Study target: '+(p.dailyHours||3)+' hours today',done:false}];
   const sk=streakInfo();const wt=weakTopics();
-  const cards=[['syllbot','SYLLBOT','Ask questions from your notes or beyond'],['papers','Papers','Past exam papers and generated practice sets with solutions'],['pyq','Previous Year Questions','PYQ pattern analysis + expected topics'],['notes','Notes','Upload, OCR, Ask AI, flashcards'],['mock','Mock','Real exam interface'],['kit','Study Kit','One-shot packs, formulas, SGPA'],['plan','Plan','Syllabus tracker + timetable'],['doubt','Doubt','Photo / voice / typed doubt solver'],['drill','ULTRA DRILL','Quick 10-second rapid flash revision']];
+  const cards=[['syllbot','SYLLBOT','Ask questions from your notes or beyond'],['papers','Papers','Past papers + generated sets with solutions'],['mock','Mock','Real exam interface'],['notes','Notes','Upload, OCR, Ask AI, flashcards'],['drill','ULTRA DRILL','Quick 10-second rapid flash revision'],['more','More tools','PYQ, Study Kit, Plan, Sprint, Mistakes, Doubt and more']];
   const planDone=planItems.filter(i=>i.done).length, planPct=planItems.length?Math.round(planDone/planItems.length*100):0;
   const ringC=2*Math.PI*34;
   el.innerHTML='<div class="dash-hero"><div><p class="dash-hi">Hi'+(p.name?', '+esc(p.name):'')+' — ready to study?</p>'
@@ -645,7 +646,7 @@ function vDash(el){
     :'<p class="mut">No subjects yet — finish onboarding / pick your cycle. No generic subjects are shown.</p>')
   +(p.track==='VTU'&&(+p.semester||1)>=3?'<p class="mut small-t">VTU 2022 scheme, best-effort subject names — verify with the official VTU scheme. Add your own subjects in Profile.</p>':'')
   +'</div>'
-  + '<div class="tools-grid">'+cards.map(([id,t,d],i)=>'<div class="card sec-card" onclick="show(\''+id+'\')"><span class="sec-ic tone'+(i%6)+'">'+esc(t.charAt(0))+'</span><div><h3>'+t+'</h3><p class="mut">'+d+'</p></div></div>').join('')+'</div>';
+  + '<div class="tools-grid">'+cards.map(([id,t,d],i)=>'<div class="card sec-card" onclick="'+(id==='more'?'toggleMore()':'show(\''+id+'\')')+'"><span class="sec-ic tone'+(i%6)+'">'+esc(t.charAt(0))+'</span><div><h3>'+t+'</h3><p class="mut">'+d+'</p></div></div>').join('')+'</div>';
   window._planItems=planItems;window._planKey=planKey;
 }
 async function tickPlan(i,done){
@@ -773,7 +774,7 @@ function viewSavedPaper(i){
   +'<button class="btn" onclick="printCurPaper(true)">Download with Answers</button>'
   +'<button class="btn ghost" onclick="togglePaperAnswers(this)">Show answers here</button></div>'
   +'<div id="paperAnswers" style="display:none">'+paperHtml(curPaper,true)+'</div></div>';
-  $('paperOut').scrollIntoView({behavior:'smooth'});
+  const _po=$('paperOut');if(_po&&_po.scrollIntoView)_po.scrollIntoView({behavior:'smooth'});
 }
 function downloadSavedPaper(i,withAnswers){
   const p=savedPaperNorm(i);if(!p)return;

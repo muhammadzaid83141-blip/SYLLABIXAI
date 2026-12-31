@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "/(icon-.*|og-image).png",
+      "source": "/(icon-.*|og-image|favicon-64).png",
       "headers": [
         {
           "key": "Cache-Control",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/(app1|app2|app3|app4).js",
+      "source": "/(app1|app2|app3|app4|motion|features).js",
       "headers": [
         {
           "key": "Cache-Control",

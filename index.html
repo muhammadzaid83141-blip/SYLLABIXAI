@@ -15,11 +15,11 @@
 <meta name="keywords" content="SYLLABIXAI, VTU question papers with answers, PYQ analysis, Class 10 notes, Class 12 notes, JEE mock test, NEET mock test, KCET, notes AI, SYLLBOT, study planner, syllabus tracker">
 <meta name="author" content="SYLLABIXAI">
 <meta property="og:url" content="https://syllabixai.vercel.app/">
-<meta property="og:image" content="https://syllabixai.vercel.app/og-image.png">
+<meta property="og:image" content="https://syllabixai.vercel.app/og-image.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="SYLLABIXAI — One syllabus. One plan. No last-night panic.">
 <meta property="og:locale" content="en_IN">
-<meta name="twitter:image" content="https://syllabixai.vercel.app/og-image.png">
+<meta name="twitter:image" content="https://syllabixai.vercel.app/og-image.png?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://syllabixai.vercel.app/#website","url":"https://syllabixai.vercel.app/","name":"SYLLABIXAI","description":"Study app for Class 10/12 any board, JEE, NEET, KCET and VTU students.","inLanguage":"en-IN"},
@@ -31,8 +31,8 @@
 {"@type":"Question","name":"Is SYLLABIXAI free?","acceptedAnswer":{"@type":"Answer","text":"Yes, SYLLABIXAI is free to start on the web and as an installable app."}}
 ]}]}
 </script>
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SYLLABIXAI">
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml"><link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png?v=2">
+<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon-180.png?v=2"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SYLLABIXAI">
 <style>
 :root{--b:#0A0A0A;--b2:#0A0A0A;--c:#FFFFFF;--ink:#0A0A0A;--mut:#52525B;--card:#FAFAF7;--line:#E4E4E7;--ok:#1c6b34;--bad:#b3261e;--warn:#3F6212}
 *{box-sizing:border-box}
@@ -833,8 +833,25 @@ footer .guide-links a:hover{background:#BFFF00!important;color:#0A0A0A!important
 main>h2::after{background:#BFFF00!important;height:5px!important;width:56px!important}
 h2{letter-spacing:-.02em}
 
-</style></head><body>
-<header><div class="logo" onclick="show('home')">SYLLABIX<span>AI</span></div><div id="who">Loading…</div></header>
+
+</style><link rel="stylesheet" href="/motion.css?v=15"><script>
+(function(){try{
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var conn=navigator.connection||{};
+  var slow=conn.saveData||/^(slow-2g|2g|3g)$/.test(conn.effectiveType||"")||(navigator.deviceMemory&&navigator.deviceMemory<=2);
+  if(!reduced&&!slow&&!sessionStorage.getItem("sx_intro_seen"))document.documentElement.classList.add("sx-intro");
+}catch(e){}})();
+</script>
+</head><body>
+<div class="logoCutout" id="logoCutout" aria-hidden="true">
+<svg class="logoCutoutSvg logoCutoutWide" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" focusable="false"><defs><mask id="sxCutoutMaskWide"><rect x="0" y="0" width="1200" height="675" fill="#fff"/><text x="600" y="345" text-anchor="middle" dominant-baseline="middle" textLength="820" lengthAdjust="spacingAndGlyphs" class="logoCutoutText">SYLLABIXAI</text></mask></defs><rect x="0" y="0" width="1200" height="675" fill="#0A0A0A" mask="url(#sxCutoutMaskWide)"/></svg>
+<svg class="logoCutoutSvg logoCutoutTall" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice" focusable="false"><defs><mask id="sxCutoutMaskTall"><rect x="0" y="0" width="600" height="900" fill="#fff"/><text x="300" y="398" text-anchor="middle" dominant-baseline="middle" textLength="470" lengthAdjust="spacingAndGlyphs" class="logoCutoutText">SYLLABIX</text><text x="300" y="502" text-anchor="middle" dominant-baseline="middle" textLength="300" lengthAdjust="spacingAndGlyphs" class="logoCutoutText">AI</text></mask></defs><rect x="0" y="0" width="600" height="900" fill="#0A0A0A" mask="url(#sxCutoutMaskTall)"/></svg>
+<span class="logoCutoutMark"><img src="/icon-192.png?v=2" alt=""></span>
+<span class="logoCutoutSweep"></span>
+<span class="logoCutoutTag">One syllabus. One plan. <em>No panic.</em></span>
+<span class="logoCutoutSkip">Tap to skip</span>
+</div>
+<header><div class="logo" onclick="show('home')" role="button" aria-label="SYLLABIXAI home"><img class="logo-mark" src="/icon-192.png?v=2" alt="" width="36" height="36">SYLLABIX<span>AI</span></div><div id="who">Loading…</div></header>
 <nav id="nav" aria-label="Sections"></nav><div class="global-search"><label class="sr-only" for="globalSearch" style="position:absolute;left:-9999px">Search SYLLABIXAI</label><input id="globalSearch" type="search" placeholder="Search subjects, tools, pages…" autocomplete="off" aria-label="Search subjects, tools and pages"><div class="gs-results" id="globalSearchResults" role="listbox" aria-label="Search results"></div></div>
 <div class="ticker-wrap" aria-hidden="true"><div class="ticker"><div class="ticker-track"><span>SYLLBOT <b>✦</b> PAPERS WITH ANSWERS <i>✦</i> PREVIOUS YEAR QUESTIONS <u>✦</u> EXAM SPRINT <b>✦</b> MISTAKE NOTEBOOK <i>✦</i> NOTES AI <u>✦</u> MOCK TESTS <b>✦</b> OFFLINE PACK <i>✦</i> ULTRA DRILL <u>✦</u> ONE SYLLABUS. ONE PLAN. NO PANIC. <b>✦</b>&nbsp;</span><span>SYLLBOT <b>✦</b> PAPERS WITH ANSWERS <i>✦</i> PREVIOUS YEAR QUESTIONS <u>✦</u> EXAM SPRINT <b>✦</b> MISTAKE NOTEBOOK <i>✦</i> NOTES AI <u>✦</u> MOCK TESTS <b>✦</b> OFFLINE PACK <i>✦</i> ULTRA DRILL <u>✦</u> ONE SYLLABUS. ONE PLAN. NO PANIC. <b>✦</b>&nbsp;</span></div></div></div>
 <main id="main"></main>
@@ -873,4 +890,4 @@ h2{letter-spacing:-.02em}
 <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeHold()">Cancel — do nothing</button>
 </div></div>
 <div id="moreBackdrop" onclick="closeMore()"></div><div id="moreSheet" role="dialog" aria-label="More sections" aria-hidden="true"><div class="more-handle"></div><div class="more-head"><h3>More sections</h3><button class="more-close" aria-label="Close more menu" onclick="closeMore()">×</button></div><div class="more-grid"><button class="more-item" data-tab="pyq" onclick="show('pyq')"><span class="mi-ic">P</span>PYQ</button><button class="more-item" data-tab="notes" onclick="show('notes')"><span class="mi-ic">N</span>Notes</button><button class="more-item" data-tab="mock" onclick="show('mock')"><span class="mi-ic">M</span>Mock</button><button class="more-item" data-tab="kit" onclick="show('kit')"><span class="mi-ic">S</span>Study Kit</button><button class="more-item" data-tab="plan" onclick="show('plan')"><span class="mi-ic">Pl</span>Plan</button><button class="more-item" data-tab="sprint" onclick="show('sprint')"><span class="mi-ic">ES</span>Exam Sprint</button><button class="more-item" data-tab="mistakes" onclick="show('mistakes')"><span class="mi-ic">MN</span>Mistakes</button><button class="more-item" data-tab="offline" onclick="show('offline')"><span class="mi-ic">OP</span>Offline Pack</button><button class="more-item" data-tab="share" onclick="show('share')"><span class="mi-ic">SP</span>Share Progress</button><button class="more-item" data-tab="doubt" onclick="show('doubt')"><span class="mi-ic">?</span>Doubt</button><button class="more-item" data-tab="drill" onclick="show('drill')"><span class="mi-ic">D</span>Drill</button><button class="more-item" data-tab="profile" onclick="show('profile')"><span class="mi-ic">Pr</span>Profile</button></div><div class="more-sub"><button class="more-item" data-tab="about" onclick="show('about')">About Us</button><button class="more-item" data-tab="admin" onclick="show('admin')">Admin</button><button class="more-item" data-tab="legal" onclick="show('legal')">Legal</button></div></div><div id="installWrap"><button id="installBtn" onclick="installApp()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m6.5 10 5.5 5.5L17.5 10"/><path d="M4 20h16"/></svg>Install app</button><button id="installClose" aria-label="Dismiss install prompt" onclick="dismissInstall(event)">×</button></div><div id="toast"></div>
-<script defer src="/app1.js?v=14"></script><script defer src="/app3.js?v=14"></script><script defer src="/app2.js?v=14"></script><script defer src="/app4.js?v=14"></script></body></html>
+<script defer src="/app1.js?v=15"></script><script defer src="/app3.js?v=15"></script><script defer src="/app4.js?v=15"></script><script defer src="/app2.js?v=15"></script><script defer src="/motion.js?v=15"></script><script defer src="/features.js?v=15"></script></body></html>

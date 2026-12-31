@@ -109,7 +109,7 @@ export default async function handler(req, res) {
       const state = crypto.randomBytes(24).toString('base64url');
       const verifier = crypto.randomBytes(32).toString('base64url');
       const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
-      const stateCookie = 'sx_oauth=' + encodeURIComponent(signValue({ state, verifier, exp: Date.now() + 10 * 60e3 })) + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600';
+      const stateCookie = 'sx_oauth=' + encodeURIComponent(signValue({ state, verifier, ref: String((req.query||{}).ref || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16), exp: Date.now() + 10 * 60e3 })) + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600';
       const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
         client_id: process.env.GOOGLE_CLIENT_ID, redirect_uri: googleRedirectUri(),
         response_type: 'code', scope: 'openid email profile', state,
@@ -146,7 +146,7 @@ export default async function handler(req, res) {
         const email = String(info.email || '').trim().toLowerCase();
         if (!infoRes.ok || !validEmail(email) || info.email_verified === false) return redirect(res, '/?auth=error&reason=google-email', [clearState]);
         const { user, isNew } = await upsertVerifiedUser(email, {
-          provider: 'google', sub: String(info.sub || ''), name: s(info.name, 120), picture: s(info.picture, 500),
+          provider: 'google', sub: String(info.sub || ''), name: s(info.name, 120), picture: s(info.picture, 500), ref: saved.ref || '',
         });
         const needsOnboarding = isNew || !user.profile || !user.profile.track;
         return redirect(res, '/?auth=google-ok' + (needsOnboarding ? '&onboarding=1' : ''), [clearState, cookie(signSession(email))]);
