@@ -15,6 +15,7 @@ window.sxShare=function(kind,extra){
   if(kind==='whatsapp')window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
   else if(kind==='telegram')window.open('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text),'_blank','noopener');
   else if(kind==='x')window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener');
+  else if(kind==='linkedin')window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(url),'_blank','noopener');
   else if(kind==='copy'){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast('Invite link copied. Send it to your friends.')).catch(()=>toast(url));
     else toast(url);
@@ -26,6 +27,8 @@ function shareButtonsHtml(extra){
   return '<div class="row sx-share-row">'
   +'<button class="btn magnetic" onclick="sxShare(\'whatsapp\','+x+')">WhatsApp</button>'
   +'<button class="btn ghost" onclick="sxShare(\'telegram\','+x+')">Telegram</button>'
+  +'<button class="btn ghost" onclick="sxShare(\'x\','+x+')">X</button>'
+  +'<button class="btn ghost" onclick="sxShare(\'linkedin\','+x+')">LinkedIn</button>'
   +'<button class="btn ghost" onclick="sxShare(\'copy\','+x+')">Copy invite link</button>'
   +(navigator.share?'<button class="btn ghost" onclick="sxShare(\'native\','+x+')">More apps</button>':'')
   +'</div>';
@@ -456,14 +459,32 @@ function challengeBanner(){
   +'<button class="btn magnetic" onclick="show(\''+(USER?'challenge':'home')+'\')">'+(USER?'Take the challenge':'Login / Register free')+'</button>';
   main.prepend(div);
 }
-injectMoreItems();
+
+/* Home invite strip: share + install, right under hero (growth, honest, no fake numbers). */
+function injectHomeShare(){
+  const main=document.getElementById('main');
+  if(!main||typeof TAB==='undefined'||TAB!=='home')return;
+  if(main.querySelector('.sx-home-share'))return;
+  const hero=main.querySelector('.hero');if(!hero)return;
+  const div=document.createElement('div');
+  div.className='card sx-share-card sx-home-share';
+  div.innerHTML='<p class="sx-eyebrow">Free for every student</p>'
+  +'<h3>Bring your class with you</h3><p class="mut">Class 10/12 any board, JEE, NEET, KCET, VTU — send SYLLABIXAI to your class group in one tap. Install it like an app, no Play Store needed.</p>'
+  +shareButtonsHtml()
+  +'<div class="row" style="margin-top:8px"><button class="btn ghost" onclick="installApp()">Install app</button>'
+  +'<button class="btn ghost" onclick="show(\'invite\')">Invite Friends hub</button></div>';
+  hero.after(div);
+  if(window.SXRevealize)window.SXRevealize(main);
+  enhance(main);
+}
+injectMoreItems();injectHomeShare();
 const mainEl=document.getElementById('main');
 if(mainEl&&'MutationObserver' in window){
   let pending=false;
   new MutationObserver(()=>{
     if(pending)return;pending=true;
-    requestAnimationFrame(()=>{pending=false;injectMoreItems();injectDashboard();challengeBanner()});
+    requestAnimationFrame(()=>{pending=false;injectMoreItems();injectDashboard();injectHomeShare();challengeBanner()});
   }).observe(mainEl,{childList:true});
 }
-setTimeout(()=>{injectMoreItems();injectDashboard();challengeBanner()},600);
+setTimeout(()=>{injectMoreItems();injectDashboard();injectHomeShare();challengeBanner()},600);
 })();
