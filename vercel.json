@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/(app1|app2|app3|app4|motion|features).js",
+      "source": "/(app1|app2|app3|app4|motion|features|edupath).js",
       "headers": [
         {
           "key": "Cache-Control",
@@ -71,6 +71,22 @@
     {
       "source": "/about",
       "destination": "/about.html"
+    },
+    {
+      "source": "/vtu-1st-sem-notes",
+      "destination": "/vtu-1st-sem-notes.html"
+    },
+    {
+      "source": "/vtu-sgpa-calculator",
+      "destination": "/vtu-sgpa-calculator.html"
+    },
+    {
+      "source": "/kcet-previous-year-papers",
+      "destination": "/kcet-previous-year-papers.html"
+    },
+    {
+      "source": "/2nd-puc-question-papers",
+      "destination": "/2nd-puc-question-papers.html"
     }
   ]
 }
